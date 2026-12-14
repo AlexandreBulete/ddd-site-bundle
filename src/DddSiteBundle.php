@@ -121,7 +121,7 @@ final class DddSiteBundle extends AbstractBundle
         $texts = (new TreeBuilder('texts'))->getRootNode();
         $texts
                 ->info('The texts printed around the content, written per language: name => {label, section, …}. Printed as site.texts.<name>.')
-                ->example(['heroTitle' => ['label' => 'Home headline', 'section' => 'home'], 'metaDescription' => ['label' => 'Description', 'section' => 'seo', 'max' => 300]])
+                ->example(['heroTitle' => ['label' => 'Home headline', 'about' => "the home page's headline", 'section' => 'home'], 'metaDescription' => ['label' => 'Description', 'section' => 'seo', 'max' => 300]])
                 ->useAttributeAsKey('name')
                 ->validate()
                     ->ifTrue(static fn (array $texts): bool => [] !== array_filter(array_keys($texts), static fn (int|string $name): bool => 1 !== preg_match('/^[A-Za-z][A-Za-z0-9_]*$/', (string) $name)))
@@ -134,7 +134,8 @@ final class DddSiteBundle extends AbstractBundle
                     ->end()
                     ->children()
                         ->scalarNode('label')->isRequired()->cannotBeEmpty()->end()
-                        ->scalarNode('help')->defaultNull()->info('What the text is for: shown under the field, and to Claude.')->end()
+                        ->scalarNode('help')->defaultNull()->info('Shown under the field, in the back office.')->end()
+                        ->scalarNode('about')->defaultNull()->info('What the text is for and where it shows, for Claude (get_site_texts). The label when left out.')->end()
                         ->scalarNode('section')->defaultValue('texts')->cannotBeEmpty()->end()
                         ->integerNode('rows')->defaultValue(2)->min(1)->info('1: a line; more: a box of that many rows.')->end()
                         ->integerNode('max')->defaultValue(600)->min(1)->max(2000)->end()

@@ -78,7 +78,7 @@ final class ConfiguredSiteSchemaTest extends TestCase
     private static function schema(): ConfiguredSiteSchema
     {
         return new ConfiguredSiteSchema(
-            texts: ['heroTitle' => ['label' => 'Headline', 'help' => null, 'section' => 'home', 'rows' => 1, 'max' => 20]],
+            texts: ['heroTitle' => ['label' => 'Headline', 'help' => null, 'about' => null, 'section' => 'home', 'rows' => 1, 'max' => 20]],
             fields: [
                 'since' => ['label' => 'Since', 'help' => null, 'section' => 'identity', 'type' => 'integer', 'min' => 1900, 'max' => 2100, 'host' => null],
                 'instagram' => ['label' => 'Instagram', 'help' => null, 'section' => 'identity', 'type' => 'handle', 'min' => null, 'max' => null, 'host' => 'instagram.com'],

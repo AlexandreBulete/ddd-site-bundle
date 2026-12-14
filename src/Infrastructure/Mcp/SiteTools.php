@@ -17,6 +17,7 @@ use AlexandreBulete\DddSiteBundle\Domain\ValueObject\SiteIdentity;
 use AlexandreBulete\DddSiteBundle\Domain\ValueObject\SiteTexts;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Config\ConfiguredSiteSchema;
 use Mcp\Capability\Attribute\McpTool;
+use Mcp\Capability\Attribute\Schema;
 use Mcp\Exception\ToolCallException;
 use Mcp\Schema\ToolAnnotations;
 
@@ -62,7 +63,7 @@ final readonly class SiteTools implements ToolsInstructions
         $about = [];
         foreach ($this->schema->texts() as $name => $text) {
             $texts[$name] = $written->get($name);
-            $about[$name] = trim($text['label'] . (null !== $text['help'] ? ': ' . $text['help'] : '')) . sprintf(' (%d characters at most)', $text['max']);
+            $about[$name] = ($text['about'] ?? $text['label']) . sprintf(' (%d characters at most)', $text['max']);
         }
 
         return [
@@ -88,7 +89,12 @@ final readonly class SiteTools implements ToolsInstructions
      * @return array<string, mixed>
      */
     #[McpTool(name: 'write_site_texts', annotations: new ToolAnnotations(readOnlyHint: false, destructiveHint: false, idempotentHint: true, openWorldHint: false))]
-    public function write(?string $locale = null, ?string $tagline = null, ?array $texts = null): array
+    public function write(
+        ?string $locale = null,
+        ?string $tagline = null,
+        #[Schema(type: 'object', description: 'text name => new text', additionalProperties: ['type' => 'string'])]
+        ?array $texts = null,
+    ): array
     {
         $texts ??= [];
         if ([] === $texts && null === $tagline) {

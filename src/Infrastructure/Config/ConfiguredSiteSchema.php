@@ -12,7 +12,7 @@ use AlexandreBulete\DddSiteBundle\Domain\ValueObject\SiteTexts;
  * The texts and fields the application declares (`ddd_site.texts`,
  * `ddd_site.fields`), and the rules each one follows.
  *
- * @phpstan-type TextRule array{label: string, help: ?string, section: string, rows: int<1, max>, max: int<1, max>}
+ * @phpstan-type TextRule array{label: string, help: ?string, about: ?string, section: string, rows: int<1, max>, max: int<1, max>}
  * @phpstan-type FieldRule array{label: string, help: ?string, section: string, type: string, min: ?int, max: ?int, host: ?string}
  * @phpstan-type SectionRule array{label: string, help: ?string, column: string}
  */
