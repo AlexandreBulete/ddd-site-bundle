@@ -1,0 +1,5 @@
+site:
+    site_settings:
+        update: "The site settings are saved."
+    site_translation:
+        update: "The texts are saved."

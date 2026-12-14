@@ -1,0 +1,30 @@
+site:
+    section:
+        identity: "Identity"
+        logo: "Logo"
+    menu:
+        root: "Site"
+    ui:
+        site_translation: "texts"
+        site_translations: "Texts by language"
+        edit_site_translation: "Edit the texts"
+        site_settings: "Site settings"
+        edit_site_settings: "Edit the site settings"
+    translation:
+        index: "Texts by language"
+        language: "Language"
+        written: "Texts written"
+        identity_help: "The site's words in this language. The name, the logo and the other settings are the same in every language: they are set in the site settings. A text left empty stays empty on this language's pages."
+    settings:
+        index: "Site settings"
+        name: "Site name"
+        tagline: "Tagline"
+        tagline_help: "Under the site's name."
+        logo: "Logo"
+        logo_help: "An image, shown instead of the name at the top of the site. Without a logo, the name is written out."
+        remove_logo: "Remove the logo"
+        logo_usage: "Site logo"
+
+ddd_site:
+    section:
+        texts: "Texts"

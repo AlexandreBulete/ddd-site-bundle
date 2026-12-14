@@ -1,0 +1,5 @@
+site:
+    site_settings:
+        update: "Les réglages du site sont enregistrés."
+    site_translation:
+        update: "Les textes sont enregistrés."

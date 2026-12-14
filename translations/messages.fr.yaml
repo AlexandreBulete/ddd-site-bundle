@@ -1,0 +1,30 @@
+site:
+    section:
+        identity: "Identité"
+        logo: "Logo"
+    menu:
+        root: "Site"
+    ui:
+        site_translation: "textes"
+        site_translations: "Textes par langue"
+        edit_site_translation: "Modifier les textes"
+        site_settings: "Réglages du site"
+        edit_site_settings: "Modifier les réglages du site"
+    translation:
+        index: "Textes par langue"
+        language: "Langue"
+        written: "Textes écrits"
+        identity_help: "Les mots du site dans cette langue. Le nom, le logo et les autres réglages sont communs à toutes les langues : ils se règlent dans les réglages du site. Un texte laissé vide reste vide sur les pages de cette langue."
+    settings:
+        index: "Réglages du site"
+        name: "Nom du site"
+        tagline: "Devise"
+        tagline_help: "Sous le nom du site."
+        logo: "Logo"
+        logo_help: "Une image, affichée à la place du nom en haut du site. Sans logo, le nom s’écrit en toutes lettres."
+        remove_logo: "Retirer le logo"
+        logo_usage: "Logo du site"
+
+ddd_site:
+    section:
+        texts: "Textes"
