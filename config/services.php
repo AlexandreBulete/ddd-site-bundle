@@ -33,6 +33,12 @@ return static function (ContainerConfigurator $container): void {
             $src . '/Infrastructure/Sylius',
             $src . '/Infrastructure/Symfony',
             $src . '/Infrastructure/Mcp',
+            $src . '/Infrastructure/Seo',
+            $src . '/Infrastructure/Page',
+            $src . '/Infrastructure/Menu',
+            $src . '/Infrastructure/Blog',
+            // An interface, not a service.
+            $src . '/Infrastructure/Languages/PublishedContentInterface.php',
         ]);
 
     // ── Ports → adapters ────────────────────────────────────────────────────

@@ -10,6 +10,8 @@ use AlexandreBulete\DddSiteBundle\Infrastructure\Doctrine\Type\LocaleType;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Doctrine\Type\LogoIdType;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Doctrine\Type\SiteFieldsType;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Doctrine\Type\SiteTextsType;
+use AlexandreBulete\DddSiteBundle\Infrastructure\Languages\FixedPageLanguages;
+use AlexandreBulete\DddSiteBundle\Infrastructure\Languages\PublishedContentInterface;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Twig\CurrentSite;
 use Doctrine\Bundle\MigrationsBundle\DoctrineMigrationsBundle;
 use Symfony\Component\Config\Definition\Builder\ArrayNodeDefinition;
@@ -18,6 +20,8 @@ use Symfony\Component\Config\Definition\Configurator\DefinitionConfigurator;
 use Symfony\Component\DependencyInjection\ContainerBuilder;
 use Symfony\Component\DependencyInjection\Loader\Configurator\ContainerConfigurator;
 use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
+
+use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_iterator;
 
 /**
  * What a site says about itself: its name, tagline and logo, the fields it
@@ -29,7 +33,7 @@ use Symfony\Component\HttpKernel\Bundle\AbstractBundle;
  * @phpstan-import-type FieldRule from ConfiguredSiteSchema
  * @phpstan-import-type SectionRule from ConfiguredSiteSchema
  *
- * @phpstan-type SiteConfig array{admin: array{enabled: bool}, default_name: string, twig_global: string|false, sections: array<string, SectionRule>, fields: array<string, FieldRule>, texts: array<string, TextRule>}
+ * @phpstan-type SiteConfig array{admin: array{enabled: bool}, default_name: string, placement_routes: array<string, string>, fixed_pages: array<string, list<string>>, category_description_texts: list<string>, twig_global: string|false, sections: array<string, SectionRule>, fields: array<string, FieldRule>, texts: array<string, TextRule>}
  */
 final class DddSiteBundle extends AbstractBundle
 {
@@ -52,6 +56,23 @@ final class DddSiteBundle extends AbstractBundle
                 ->defaultValue('Site')
                 ->cannotBeEmpty()
                 ->info('The site\'s name until someone saves its settings.')
+            ->end()
+            ->arrayNode('placement_routes')
+                ->info('With ddd-page-bundle: a page placed here lives at this route of the site, not at the page route (sitemap, menus, SEO checks): placement => route.')
+                ->example(['about' => 'about'])
+                ->useAttributeAsKey('placement')
+                ->scalarPrototype()->cannotBeEmpty()->end()
+            ->end()
+            ->arrayNode('fixed_pages')
+                ->info('The fixed pages (routes without a slug) offered in a language only once something they show is published in it: route => kinds of content (posts, or the application\'s own PublishedContentInterface). The default language is always offered.')
+                ->example(['home' => ['posts'], 'blog' => ['posts']])
+                ->useAttributeAsKey('route')
+                ->arrayPrototype()->scalarPrototype()->cannotBeEmpty()->end()->end()
+            ->end()
+            ->arrayNode('category_description_texts')
+                ->info('With ddd-blog-bundle and ddd-seo-bundle: the site texts a blog category without a description of its own is described by, the first written one.')
+                ->example(['blogLead', 'metaDescription'])
+                ->scalarPrototype()->cannotBeEmpty()->end()
             ->end()
             ->scalarNode('twig_global')
                 ->defaultValue('site')
@@ -165,9 +186,38 @@ final class DddSiteBundle extends AbstractBundle
             ->arg('$fields', $config['fields'])
             ->arg('$sections', $sections);
         $services->get(DoctrineSiteSettingsRepository::class)->arg('$defaultName', $config['default_name']);
+        $services->get(FixedPageLanguages::class)
+            ->arg('$fixedPages', $config['fixed_pages'])
+            ->arg('$contents', tagged_iterator('ddd_site.published_content'));
+
+        $container->parameters()
+            ->set('ddd_site.placement_routes', $config['placement_routes'])
+            ->set('ddd_site.category_description_texts', $config['category_description_texts']);
 
         if ($config['admin']['enabled']) {
             $container->import($this->getPath() . '/config/services_admin.php');
+        }
+        // The glue with the other content packages, each only when installed.
+        $page = self::hasBundle($builder, 'AlexandreBulete\\DddPageBundle\\DddPageBundle');
+        $blog = self::hasBundle($builder, 'AlexandreBulete\\DddBlogBundle\\DddBlogBundle');
+        $seo = self::hasBundle($builder, 'AlexandreBulete\\DddSeoBundle\\DddSeoBundle');
+        if ($page) {
+            $container->import($this->getPath() . '/config/services_page.php');
+        }
+        if ($blog) {
+            $container->import($this->getPath() . '/config/services_blog.php');
+        }
+        if ($seo) {
+            $container->import($this->getPath() . '/config/services_seo.php');
+        }
+        if ($seo && $page) {
+            $container->import($this->getPath() . '/config/services_seo_page.php');
+        }
+        if ($seo && $blog) {
+            $container->import($this->getPath() . '/config/services_seo_blog.php');
+        }
+        if ($page && self::hasBundle($builder, 'AlexandreBulete\\DddMenuBundle\\DddMenuBundle')) {
+            $container->import($this->getPath() . '/config/services_menu.php');
         }
         if (self::hasBundle($builder, DoctrineMigrationsBundle::class)) {
             $container->import($this->getPath() . '/config/services_migrations.php');
@@ -175,6 +225,14 @@ final class DddSiteBundle extends AbstractBundle
         if (self::hasBundle($builder, 'AlexandreBulete\\DddMcpBundle\\DddMcpBundle')) {
             $container->import($this->getPath() . '/config/services_mcp.php');
         }
+    }
+
+    public function build(ContainerBuilder $container): void
+    {
+        parent::build($container);
+
+        $container->registerForAutoconfiguration(PublishedContentInterface::class)
+            ->addTag('ddd_site.published_content');
     }
 
     public function prependExtension(ContainerConfigurator $container, ContainerBuilder $builder): void

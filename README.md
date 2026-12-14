@@ -72,6 +72,40 @@ ddd_site:
 declared name is there, empty (or `null` for a field) when not written, so a
 template never fails on a missing key. In PHP, `CurrentSite::text('name')`.
 
+## With the other content packages
+
+Each part loads only when its packages are installed.
+
+| With | What the site gets |
+|---|---|
+| ddd-seo-bundle | `AddressRedirects::move()` (a 301 from the old address, for the application's own contents), the site's name in the search preview |
+| + ddd-page-bundle | pages' SEO checks (`page`), sitemap, redirects after a new slug, `page` as a SEO content for the MCP tools |
+| + ddd-blog-bundle | the same for posts (`post`) and categories (`blog_category`) |
+| ddd-menu-bundle + ddd-page-bundle | the pages as menu destinations (offline ones left out, one link per language) |
+| ddd-blog-bundle | `posts` as a published content for the fixed pages |
+
+Addresses come from the page and blog bundles' public routes
+(`page.public_route`, `blog.public_routes`).
+
+```yaml
+ddd_site:
+    # A page placed here lives at this route of the site, not at the page
+    # route: left out of the pages' sitemap, linked there from menus.
+    placement_routes: { about: about }
+    # A blog category without a description: the first of these texts written.
+    category_description_texts: [blogLead, metaDescription]
+    # A fixed page is offered in a language once something it shows is
+    # published in it; the default language always.
+    fixed_pages:
+        home: [posts, reviews]
+        blog: [posts]
+```
+
+A kind of content of the application's own (`reviews`) implements
+`PublishedContentInterface`. Templates get `fixed_page_alternates()` (the
+language switch, hreflang) and `fixed_page_offered()` (noindex a language
+with nothing published); the routes' sitemap entries follow the same rule.
+
 ## Use cases
 
 | Command / query | Permission |

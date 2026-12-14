@@ -37,6 +37,7 @@
     "symfony/http-foundation": "^7.0 || ^8.0",
     "symfony/http-kernel": "^7.0 || ^8.0",
     "symfony/options-resolver": "^7.0 || ^8.0",
+    "symfony/routing": "^7.0 || ^8.0",
     "symfony/security-core": "^7.3 || ^8.0",
     "symfony/service-contracts": "^3.0",
     "symfony/translation": "^7.0 || ^8.0",
@@ -45,11 +46,15 @@
     "webmozart/assert": "^1.11"
   },
   "require-dev": {
+    "alexandrebulete/ddd-blog-bundle": "^2.3",
+    "alexandrebulete/ddd-mcp-bundle": "^1.0",
+    "alexandrebulete/ddd-menu-bundle": "^2.1",
+    "alexandrebulete/ddd-page-bundle": "^2.4",
+    "alexandrebulete/ddd-seo-bundle": "^1.8",
     "deptrac/deptrac": "^4.7",
     "phpstan/phpstan": "^2.1",
     "phpstan/phpstan-strict-rules": "^2.0",
-    "phpunit/phpunit": "^12.0 || ^13.0",
-    "alexandrebulete/ddd-mcp-bundle": "^1.0"
+    "phpunit/phpunit": "^12.0 || ^13.0"
   },
   "autoload": {
     "psr-4": {
@@ -73,6 +78,8 @@
   },
   "minimum-stability": "stable",
   "suggest": {
-    "alexandrebulete/ddd-mcp-bundle": "MCP tools: let Claude read and write the site's texts in every language"
+    "alexandrebulete/ddd-mcp-bundle": "MCP tools: let Claude read and write the site's texts in every language",
+    "alexandrebulete/ddd-seo-bundle": "with the page and blog bundles: their SEO checks, sitemap and redirects after a change of address",
+    "alexandrebulete/ddd-menu-bundle": "with the page bundle: the pages as menu destinations"
   }
 }

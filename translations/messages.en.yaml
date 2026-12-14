@@ -4,6 +4,8 @@ site:
         logo: "Logo"
     menu:
         root: "Site"
+        pages: "Pages"
+        offline_page: "%title% (offline)"
     ui:
         site_translation: "texts"
         site_translations: "Texts by language"
