@@ -28,6 +28,14 @@ site:
         logo_usage: "Logo du site"
 
 ddd_site:
+    menu:
+        zone:
+            main: "Menu principal"
+            footer: "Pied de page (une colonne par menu)"
+        route:
+            home: "Accueil"
+            blog: "Blog"
+            contact: "Contact"
     theme:
         section:
             home: "Accueil"

@@ -1,0 +1,9 @@
+ddd_site:
+    menu:
+        zone:
+            main: "Menú principal"
+            footer: "Pie de página (una columna por menú)"
+        route:
+            home: "Inicio"
+            blog: "Blog"
+            contact: "Contacto"

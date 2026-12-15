@@ -137,7 +137,8 @@ The routes are `site_home`, `site_page`, `site_blog`, `site_blog_category`,
 (`/en/blog`). Turned on, the bundle also sets what the others would ask for:
 `page.public_route`, `blog.public_routes`, the `blog` fixed page (offered
 once a post is published in the language), and with ddd-seo-bundle the
-`page`, `post` and `blog_category` kinds and their forms. With
+`page`, `post` and `blog_category` kinds and their forms. With ddd-menu-bundle, the menu zones the theme prints (`main`, a single
+menu; `footer`, a column per menu) and its own pages as link destinations. With
 ddd-media-bundle it declares the image sizes the theme prints (`site_logo`,
 `visual_card`, `visual_featured`, `visual_post`, `testimonial_photo`). The application's own
 settings win over each.

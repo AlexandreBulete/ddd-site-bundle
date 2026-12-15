@@ -421,6 +421,11 @@ final class DddSiteBundle extends AbstractBundle
             if ($blog && true === self::rawSetting($builder, 'public.blog', true)) {
                 $builder->prependExtensionConfig('blog', ['public_routes' => ['post' => 'site_post', 'category' => 'site_blog_category']]);
             }
+            // The menus the default theme prints, and its own pages as
+            // destinations of a link, labelled in each language.
+            if (self::hasBundle($builder, 'AlexandreBulete\\DddMenuBundle\\DddMenuBundle')) {
+                $builder->prependExtensionConfig('menu', self::menuDefaults($blog, self::hasBundle($builder, 'AlexandreBulete\\DddContactBundle\\DddContactBundle'), $builder));
+            }
         }
         if (self::hasBundle($builder, 'AlexandreBulete\\DddSeoBundle\\DddSeoBundle')) {
             $builder->prependExtensionConfig('seo', self::seoDefaults($page, $blog));
@@ -432,6 +437,34 @@ final class DddSiteBundle extends AbstractBundle
                 'mapping' => ['paths' => [$this->getPath() . '/src/Infrastructure/Sylius/Resource']],
             ]);
         }
+    }
+
+    /**
+     * The zones the default theme prints (`main`, `footer`), and the routes
+     * of the public site that are on.
+     *
+     * @return array{zones: array<string, array{label: string, single?: bool}>, routes: array<string, string>}
+     */
+    private static function menuDefaults(bool $blog, bool $contact, ContainerBuilder $builder): array
+    {
+        $routes = [];
+        if (true === self::rawSetting($builder, 'public.home', true)) {
+            $routes['site_home'] = 'ddd_site.menu.route.home';
+        }
+        if ($blog && true === self::rawSetting($builder, 'public.blog', true)) {
+            $routes['site_blog'] = 'ddd_site.menu.route.blog';
+        }
+        if ($contact && true === self::rawSetting($builder, 'public.contact', true)) {
+            $routes['site_contact'] = 'ddd_site.menu.route.contact';
+        }
+
+        return [
+            'zones' => [
+                'main' => ['label' => 'ddd_site.menu.zone.main', 'single' => true],
+                'footer' => ['label' => 'ddd_site.menu.zone.footer'],
+            ],
+            'routes' => $routes,
+        ];
     }
 
     /**
