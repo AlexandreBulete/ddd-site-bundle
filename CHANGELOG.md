@@ -1,3 +1,12 @@
+## [1.2.0] - 2026-12-15
+
+### 🚀 Features
+
+- A default public site: home, pages, blog and contact, with a plain theme
+
+### 📚 Documentation
+
+- Update CHANGELOG.md for 1.1.0
 ## [1.1.0] - 2026-12-14
 
 ### 🚀 Features
