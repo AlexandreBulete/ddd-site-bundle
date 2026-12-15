@@ -1,0 +1,8 @@
+{#- The trail to the page: items, a list of {name, url}; the last one has no url. -#}
+{% trans_default_domain 'ddd_site_theme' %}
+<nav class="crumbs" aria-label="{{ 'nav.crumbs'|trans }}">
+    {% for item in items %}
+        {% if not loop.first %}<span aria-hidden="true">/</span>{% endif %}
+        {% if item.url is defined and not loop.last %}<a href="{{ item.url }}">{{ item.name }}</a>{% else %}<span aria-current="page">{{ item.name }}</span>{% endif %}
+    {% endfor %}
+</nav>

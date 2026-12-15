@@ -1,0 +1,9 @@
+{#- Title, description, canonical, robots, share tags and structured data
+    (ddd-seo-bundle): what was set in the back office, else the kind's
+    pattern, else the page's variables. A fixed page in a language with
+    nothing published yet stays out of the engines (ddd_site.fixed_pages). -#}
+{{ seo_head(
+    seo_kind|default('route'),
+    seo_ref|default(route ?: 'none'),
+    {site: site.name, description: site.texts.metaDescription|default('')}|merge(seo_vars|default({}))|merge(fixed_page_offered() ? {} : {noindex: true})
+) }}

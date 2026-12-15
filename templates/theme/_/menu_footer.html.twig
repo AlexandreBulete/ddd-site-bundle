@@ -1,0 +1,9 @@
+{#- The "footer" menus of ddd-menu-bundle, one column each. -#}
+{% for menu in menus('footer') %}
+    <nav{% if menu.title %} aria-label="{{ menu.title }}"{% endif %}>
+        {% if menu.title %}<span class="kicker">{{ menu.title }}</span>{% endif %}
+        {% for link in menu.links %}
+            <a href="{{ link.url }}"{% if link.external %} rel="noopener"{% endif %}>{{ link.label }}</a>
+        {% endfor %}
+    </nav>
+{% endfor %}

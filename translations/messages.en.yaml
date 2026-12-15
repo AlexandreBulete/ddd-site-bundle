@@ -30,3 +30,17 @@ site:
 ddd_site:
     section:
         texts: "Texts"
+    seo:
+        kind:
+            page: "Pages"
+            post: "Blog posts"
+            blog_category: "Blog categories"
+        route:
+            home: "Home"
+            blog: "Blog"
+        variable:
+            page_title: "the page's title"
+            post_title: "the post's title"
+            category: "first category"
+            category_name: "the category's name"
+            site: "the site's name"

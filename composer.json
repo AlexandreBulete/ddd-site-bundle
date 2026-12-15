@@ -10,6 +10,7 @@
   ],
   "require": {
     "php": "^8.4",
+    "ext-intl": "*",
     "alexandrebulete/ddd-doctrine-bridge": "^1.6",
     "alexandrebulete/ddd-foundation": "^1.8",
     "alexandrebulete/ddd-media-bundle": "^1.1",
@@ -47,6 +48,7 @@
   },
   "require-dev": {
     "alexandrebulete/ddd-blog-bundle": "^2.3",
+    "alexandrebulete/ddd-contact-bundle": "^1.4",
     "alexandrebulete/ddd-mcp-bundle": "^1.0",
     "alexandrebulete/ddd-menu-bundle": "^2.1",
     "alexandrebulete/ddd-page-bundle": "^2.4",
@@ -78,8 +80,11 @@
   },
   "minimum-stability": "stable",
   "suggest": {
+    "alexandrebulete/ddd-blog-bundle": "with the default public site: the blog, its categories and posts",
+    "alexandrebulete/ddd-contact-bundle": "with the default public site: a contact page",
     "alexandrebulete/ddd-mcp-bundle": "MCP tools: let Claude read and write the site's texts in every language",
-    "alexandrebulete/ddd-seo-bundle": "with the page and blog bundles: their SEO checks, sitemap and redirects after a change of address",
-    "alexandrebulete/ddd-menu-bundle": "with the page bundle: the pages as menu destinations"
+    "alexandrebulete/ddd-menu-bundle": "with the page bundle: the pages as menu destinations",
+    "alexandrebulete/ddd-page-bundle": "with the default public site: the pages at the root of the site",
+    "alexandrebulete/ddd-seo-bundle": "with the page and blog bundles: their SEO checks, sitemap and redirects after a change of address"
   }
 }

@@ -14,6 +14,8 @@ use AlexandreBulete\DddSiteBundle\Infrastructure\Languages\PublishedContentInter
  */
 final readonly class PublishedPosts implements PublishedContentInterface
 {
+    public const string KIND = 'posts';
+
     public function __construct(
         private QueryBusInterface $queryBus,
     ) {
@@ -21,7 +23,7 @@ final readonly class PublishedPosts implements PublishedContentInterface
 
     public function kind(): string
     {
-        return 'posts';
+        return self::KIND;
     }
 
     public function hasPublishedIn(LocaleVO $locale): bool

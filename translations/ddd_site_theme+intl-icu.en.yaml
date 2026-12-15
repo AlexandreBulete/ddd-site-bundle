@@ -1,0 +1,31 @@
+nav:
+    skip: "Skip to content"
+    home: "Home"
+    main: "Main navigation"
+    language: "Language"
+    crumbs: "Breadcrumbs"
+home:
+    latest: "Latest posts"
+    all_posts: "All posts"
+blog:
+    title: "Blog"
+    all: "All"
+    categories: "Categories"
+    empty: "No posts yet."
+    related: "Read next"
+    keywords: "Keywords"
+page:
+    updated: "Updated {date}"
+common:
+    minutes: "{minutes} min"
+    reading_time: "{minutes} min read"
+pager:
+    label: "Pages"
+    previous: "← Newer"
+    next: "Older →"
+    position: "Page {page} of {last}"
+contact:
+    title: "Contact"
+    submit: "Send"
+    thanks: "Thank you, your message is on its way."
+    another: "Write another message"

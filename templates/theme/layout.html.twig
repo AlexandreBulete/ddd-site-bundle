@@ -1,0 +1,81 @@
+{#- The default theme's frame. A page sets, before its blocks:
+    seo_vars  title, description, image, schema, breadcrumbs…
+    seo_kind  and seo_ref, for a content (page, post…); a fixed page has none,
+              its reference is its route
+    alternates  locale => URL of the same content in the other languages
+    Override it, or any template of @DddSite/theme, in the application. -#}
+{% trans_default_domain 'ddd_site_theme' %}
+{% set alternates = alternates|default(fixed_page_alternates()) %}
+{% set route = app.request.attributes.get('_canonical_route') ?: app.request.attributes.get('_route') %}
+<!DOCTYPE html>
+<html lang="{{ app.request.locale|replace({'_': '-'}) }}">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    {% if site_feature('seo') %}
+        {{ include('@DddSite/theme/_/seo_head.html.twig') }}
+    {% else %}
+        {% set vars = seo_vars|default({}) %}
+        <title>{{ vars.title is defined and vars.title ? vars.title ~ ' — ' ~ site.name : site.name }}</title>
+        {% set description = vars.description|default(site.texts.metaDescription|default('')) %}
+        {% if description %}<meta name="description" content="{{ description }}">{% endif %}
+        {% if not fixed_page_offered() %}<meta name="robots" content="noindex">{% endif %}
+    {% endif %}
+    {# The same content in the site's other languages. Only on the page's own
+       address: a filtered list or a second page has no equivalent. #}
+    {% if app.request.query.all is empty %}
+        {% for locale, url in alternates %}
+            <link rel="alternate" hreflang="{{ locale|replace({'_': '-'}) }}" href="{{ absolute_url(url) }}">
+        {% endfor %}
+        {% if alternates[app.request.defaultLocale] is defined %}
+            <link rel="alternate" hreflang="x-default" href="{{ absolute_url(alternates[app.request.defaultLocale]) }}">
+        {% endif %}
+    {% endif %}
+    {% block stylesheets %}<link rel="stylesheet" href="{{ asset('ddd-site/theme.css') }}">{% endblock %}
+    {% block head %}{% endblock %}
+</head>
+<body>
+    <a class="skip" href="#main">{{ 'nav.skip'|trans }}</a>
+    <header class="site-header">
+        <div class="wrap">
+            <a class="brand" href="{{ path('site_home') }}">
+                {% set logo = site.logo ? media_url(site.logo, 'site_logo') : null %}
+                {% if logo %}
+                    <img class="brand-logo" src="{{ logo }}" alt="{{ site.name }}">
+                {% else %}
+                    <span class="brand-name">{{ site.name }}</span>
+                    {% if site.tagline %}<span class="brand-tagline">{{ site.tagline }}</span>{% endif %}
+                {% endif %}
+            </a>
+            {% if site_feature('menu') %}{{ include('@DddSite/theme/_/menu_main.html.twig') }}{% endif %}
+            {% if alternates is not empty %}
+                <nav class="lang-switch" aria-label="{{ 'nav.language'|trans }}">
+                    {% for locale, url in alternates %}
+                        {% set code = locale|replace({'_': '-'}) %}
+                        {% if locale == app.request.locale %}
+                            <span aria-current="true" lang="{{ code }}">{{ code|upper }}</span>
+                        {% else %}
+                            <a href="{{ url }}" hreflang="{{ code }}" lang="{{ code }}">{{ code|upper }}</a>
+                        {% endif %}
+                    {% endfor %}
+                </nav>
+            {% endif %}
+        </div>
+    </header>
+
+    <main id="main" class="wrap">
+        {% block body %}{% endblock %}
+    </main>
+
+    <footer class="site-footer">
+        <div class="wrap footer-grid">
+            <div>
+                <div class="brand-name">{{ site.name }}</div>
+                {% if site.texts.footerText|default('') %}<p>{{ site.texts.footerText }}</p>{% endif %}
+            </div>
+            {% if site_feature('menu') %}{{ include('@DddSite/theme/_/menu_footer.html.twig') }}{% endif %}
+        </div>
+        <div class="wrap copyright">© {{ 'now'|date('Y') }} {{ site.name }}</div>
+    </footer>
+</body>
+</html>

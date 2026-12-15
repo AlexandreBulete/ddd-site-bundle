@@ -106,6 +106,59 @@ A kind of content of the application's own (`reviews`) implements
 language switch, hreflang) and `fixed_page_offered()` (noindex a language
 with nothing published); the routes' sitemap entries follow the same rule.
 
+## The default public site
+
+A site that works before it has a design of its own: home, pages, blog and
+contact, in every language of the site, with a plain theme (system fonts,
+light and dark, nothing fetched from another domain).
+
+```yaml
+# config/packages/ddd_site.yaml
+ddd_site:
+    public:
+        enabled: true
+        # Each part on by default, and only when its package is installed.
+        home: true        # /
+        pages: true       # /{slug}, ddd-page-bundle, last of all routes
+        blog: true        # /blog, /blog/category/{slug}, /blog/{slug}, ddd-blog-bundle
+        contact: true     # /contact, ddd-contact-bundle
+        paths: { blog: blog, category: category, contact: contact }
+        posts_per_page: 9
+
+# config/routes/ddd_site.yaml
+ddd_site:
+    resource: .
+    type: ddd_site
+```
+
+The routes are `site_home`, `site_page`, `site_blog`, `site_blog_category`,
+`site_post` and `site_contact`, prefixed by language on a site in several
+(`/en/blog`). Turned on, the bundle also sets what the others would ask for:
+`page.public_route`, `blog.public_routes`, the `blog` fixed page (offered
+once a post is published in the language), and with ddd-seo-bundle the
+`page`, `post` and `blog_category` kinds and their forms. With
+ddd-media-bundle it declares the image sizes the theme prints (`site_logo`,
+`visual_card`, `visual_featured`, `visual_post`). The application's own
+settings win over each.
+
+**Restyling.** The templates live under `@DddSite/theme/` (`layout`, `home`,
+`page`, `contact`, `blog/index`, `blog/show`, and the pieces in `_/`). Give
+the application a path for the `DddSite` namespace and override them one by
+one, or change the colours through the custom properties of
+`asset('ddd-site/theme.css')`:
+
+```yaml
+twig:
+    paths:
+        '%kernel.project_dir%/templates/ddd_site': DddSite   # templates/ddd_site/theme/page.html.twig…
+```
+
+The theme prints the site's texts when they are declared: `homeTitle`,
+`homeIntro`, `blogLead`, `contactLead`, `footerText`, `metaDescription`.
+Twig filters for every template: `long_date`, `number`, `excerpt`
+(`ddd_site.timezone` for the dates); `site_feature('blog')` tells whether a
+package is there.
+
 ## Use cases
 
 | Command / query | Permission |

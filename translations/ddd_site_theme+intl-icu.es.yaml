@@ -1,0 +1,31 @@
+nav:
+    skip: "Ir al contenido"
+    home: "Inicio"
+    main: "Navegación principal"
+    language: "Idioma"
+    crumbs: "Ruta de navegación"
+home:
+    latest: "Últimos artículos"
+    all_posts: "Todos los artículos"
+blog:
+    title: "Blog"
+    all: "Todos"
+    categories: "Categorías"
+    empty: "Todavía no hay artículos."
+    related: "Para seguir leyendo"
+    keywords: "Palabras clave"
+page:
+    updated: "Actualizado el {date}"
+common:
+    minutes: "{minutes} min"
+    reading_time: "{minutes} min de lectura"
+pager:
+    label: "Páginas"
+    previous: "← Más recientes"
+    next: "Anteriores →"
+    position: "Página {page} de {last}"
+contact:
+    title: "Contacto"
+    submit: "Enviar"
+    thanks: "Gracias, tu mensaje ha sido enviado."
+    another: "Escribir otro mensaje"

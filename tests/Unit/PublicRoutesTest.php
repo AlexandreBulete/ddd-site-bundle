@@ -1,0 +1,60 @@
+<?php
+
+declare(strict_types=1);
+
+namespace AlexandreBulete\DddSiteBundle\Tests\Unit;
+
+use AlexandreBulete\DddSiteBundle\Infrastructure\Routing\PublicRoutes;
+use PHPUnit\Framework\Attributes\Test;
+use PHPUnit\Framework\TestCase;
+use Symfony\Component\Routing\RouteCollection;
+
+/**
+ * The default public site's routes: those switched on, at the configured addresses.
+ */
+final class PublicRoutesTest extends TestCase
+{
+    #[Test]
+    public function onlyTheRoutesSwitchedOnAreLoaded(): void
+    {
+        $routes = $this->load(['home' => true, 'pages' => false, 'blog' => true, 'contact' => false]);
+
+        self::assertSame(['site_home', 'site_blog', 'site_blog_category', 'site_post'], array_keys($routes->all()));
+    }
+
+    #[Test]
+    public function theAddressesUseTheConfiguredWords(): void
+    {
+        $routes = $this->load(['home' => false, 'pages' => false, 'blog' => true, 'contact' => true], ['blog' => 'journal', 'category' => 'theme', 'contact' => 'ecrire']);
+
+        self::assertSame('/journal', $routes->get('site_blog')?->getPath());
+        self::assertSame('/journal/theme/{slug}', $routes->get('site_blog_category')?->getPath());
+        self::assertSame('/journal/{slug}', $routes->get('site_post')?->getPath());
+        self::assertSame('/ecrire', $routes->get('site_contact')?->getPath());
+        self::assertSame(['GET', 'POST'], $routes->get('site_contact')->getMethods());
+    }
+
+    #[Test]
+    public function thePagesComeLastAndEveryRouteIsMarkedForTheLanguages(): void
+    {
+        $routes = $this->load(['home' => true, 'pages' => true, 'blog' => true, 'contact' => true]);
+
+        $names = array_keys($routes->all());
+        self::assertSame('site_page', end($names));
+        foreach ($routes->all() as $route) {
+            self::assertTrue($route->getOption('ddd_localized'));
+        }
+    }
+
+    /**
+     * @param array{home: bool, pages: bool, blog: bool, contact: bool} $enabled
+     * @param array{blog: string, category: string, contact: string}    $paths
+     */
+    private function load(array $enabled, array $paths = ['blog' => 'blog', 'category' => 'category', 'contact' => 'contact']): RouteCollection
+    {
+        $loader = new PublicRoutes($enabled, $paths);
+        self::assertTrue($loader->supports('.', PublicRoutes::TYPE));
+
+        return $loader->load('.', PublicRoutes::TYPE);
+    }
+}

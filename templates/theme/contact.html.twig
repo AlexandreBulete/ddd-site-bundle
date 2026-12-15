@@ -1,0 +1,36 @@
+{% extends '@DddSite/theme/layout.html.twig' %}
+{% trans_default_domain 'ddd_site_theme' %}
+
+{% set crumbs = [{name: 'nav.home'|trans, url: path('site_home')}, {name: 'contact.title'|trans}] %}
+{% set seo_vars = {
+    title: 'contact.title'|trans,
+    schema: {'@type': 'ContactPage', name: 'contact.title'|trans},
+    breadcrumbs: crumbs,
+} %}
+
+{% block body %}
+    {{ include('@DddSite/theme/_/crumbs.html.twig', {items: crumbs}) }}
+    <section class="standalone">
+        <h1>{{ 'contact.title'|trans }}</h1>
+        {% if site.texts.contactLead|default('') %}<p class="lead">{{ site.texts.contactLead }}</p>{% endif %}
+        {% if sent %}
+            <div class="notice" role="status">
+                <strong>{{ 'contact.thanks'|trans }}</strong>
+                <a href="{{ path('site_contact') }}">{{ 'contact.another'|trans }}</a>
+            </div>
+        {% else %}
+            {{ form_start(form, {action: path('site_contact'), attr: {class: 'contact-form', novalidate: 'novalidate'}}) }}
+                {{ form_errors(form) }}
+                {% for name in ['name', 'email', 'subject', 'message'] %}
+                    {% if form[name] is defined %}
+                        {% set field = form[name] %}
+                        <div class="field">{{ form_label(field) }}{{ form_widget(field) }}{{ form_errors(field) }}</div>
+                    {% endif %}
+                {% endfor %}
+                {{ form_rest(form) }}
+                <button class="btn" type="submit">{{ 'contact.submit'|trans }}</button>
+            {{ form_end(form) }}
+            {% if site_feature('antispam') %}{{ include('@DddAntispam/recaptcha.html.twig') }}{% endif %}
+        {% endif %}
+    </section>
+{% endblock %}

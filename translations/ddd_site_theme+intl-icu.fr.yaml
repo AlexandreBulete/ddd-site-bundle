@@ -1,0 +1,31 @@
+nav:
+    skip: "Aller au contenu"
+    home: "Accueil"
+    main: "Navigation principale"
+    language: "Langue"
+    crumbs: "Fil d’Ariane"
+home:
+    latest: "Derniers articles"
+    all_posts: "Tous les articles"
+blog:
+    title: "Blog"
+    all: "Tous"
+    categories: "Catégories"
+    empty: "Aucun article pour l’instant."
+    related: "À lire aussi"
+    keywords: "Mots-clés"
+page:
+    updated: "Mis à jour le {date}"
+common:
+    minutes: "{minutes} min"
+    reading_time: "{minutes} min de lecture"
+pager:
+    label: "Pages"
+    previous: "← Précédents"
+    next: "Suivants →"
+    position: "Page {page} sur {last}"
+contact:
+    title: "Contact"
+    submit: "Envoyer"
+    thanks: "Merci, votre message est bien parti."
+    another: "Écrire un autre message"

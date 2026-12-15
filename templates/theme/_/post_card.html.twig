@@ -1,0 +1,13 @@
+{#- A post in a list: card (PostCard), size (an image size: visual_card…). -#}
+{% trans_default_domain 'ddd_site_theme' %}
+{% set post = card.post %}
+<article class="card">
+    {% set visual = post.visual ? media_url(post.visual, size|default('visual_card')) : null %}
+    {% if visual %}<img class="card-visual" src="{{ visual }}" alt="" loading="lazy">{% endif %}
+    <div class="card-body">
+        <p class="kicker">{{ card.category ? card.category.name ~ ' · ' }}{{ 'common.minutes'|trans({minutes: post.readingTime}) }}</p>
+        <h3><a href="{{ path('site_post', {slug: post.slug}) }}">{{ post.title }}</a></h3>
+        {% if post.excerpt %}<p>{{ post.excerpt }}</p>{% endif %}
+        <p class="meta">{{ post.publishedAt|long_date }}</p>
+    </div>
+</article>

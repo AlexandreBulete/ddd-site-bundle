@@ -1,0 +1,12 @@
+{#- The "main" menu of ddd-menu-bundle, the current entry marked. -#}
+{% trans_default_domain 'ddd_site_theme' %}
+{% set links = menu_links('main') %}
+{% if links is not empty %}
+    <nav class="nav" aria-label="{{ 'nav.main'|trans }}">
+        {% set current = app.request.pathInfo %}
+        {% set home = path('site_home') %}
+        {% for link in links %}
+            <a href="{{ link.url }}"{% if link.external %} rel="noopener"{% endif %}{% if current == link.url or (link.url != home and current starts with link.url ~ '/') %} aria-current="page"{% endif %}>{{ link.label }}</a>
+        {% endfor %}
+    </nav>
+{% endif %}

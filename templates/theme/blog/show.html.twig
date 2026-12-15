@@ -1,0 +1,51 @@
+{% extends '@DddSite/theme/layout.html.twig' %}
+{% trans_default_domain 'ddd_site_theme' %}
+
+{% set seo_kind = 'post' %}
+{% set seo_ref = post.id %}
+{% set visual = post.visual ? media_url(post.visual, 'visual_post') : null %}
+{% set description = post.excerpt ?: post.body|excerpt(160) %}
+{% set crumbs = [{name: 'nav.home'|trans, url: path('site_home')}, {name: 'blog.title'|trans, url: path('site_blog')}, {name: post.title}] %}
+{% set seo_vars = {
+    title: post.title,
+    category: (categories|first).name|default(null),
+    description: description,
+    image: visual,
+    schema: {
+        '@type': 'BlogPosting',
+        headline: post.title,
+        description: description,
+        datePublished: post.publishedAt ? post.publishedAt|date('c'),
+        dateModified: post.updatedAt ? post.updatedAt|date('c'),
+        image: visual ? absolute_url(visual),
+        articleSection: categories|map(c => c.name),
+        keywords: tags|map(t => t.name)|join(', '),
+    },
+    breadcrumbs: crumbs,
+} %}
+
+{% block body %}
+    {{ include('@DddSite/theme/_/crumbs.html.twig', {items: crumbs}) }}
+    <article class="post">
+        <header>
+            {% if categories is not empty %}
+                <p class="kicker">{% for category in categories %}<a href="{{ path('site_blog_category', {slug: category.slug}) }}">{{ category.name }}</a>{% if not loop.last %} · {% endif %}{% endfor %}</p>
+            {% endif %}
+            <h1>{{ post.title }}</h1>
+            <p class="meta">{{ post.publishedAt|long_date }} · {{ 'common.reading_time'|trans({minutes: post.readingTime}) }}</p>
+        </header>
+        {% if visual %}<img class="post-visual" src="{{ visual }}" alt="">{% endif %}
+        {% if post.excerpt %}<p class="lead">{{ post.excerpt }}</p>{% endif %}
+        <div class="prose">{{ post.body|blog_markdown }}</div>
+        {% if tags is not empty %}
+            <p class="tags"><span class="kicker">{{ 'blog.keywords'|trans }}</span> {% for tag in tags %}<span>{{ tag.name }}</span>{% endfor %}</p>
+        {% endif %}
+    </article>
+
+    {% if related is not empty %}
+        <section class="related">
+            <h2>{{ 'blog.related'|trans }}</h2>
+            <div class="grid">{% for card in related %}{{ include('@DddSite/theme/_/post_card.html.twig', {card: card}) }}{% endfor %}</div>
+        </section>
+    {% endif %}
+{% endblock %}

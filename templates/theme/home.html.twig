@@ -1,0 +1,23 @@
+{% extends '@DddSite/theme/layout.html.twig' %}
+{% trans_default_domain 'ddd_site_theme' %}
+
+{% set seo_vars = {
+    schema: {'@type': 'WebSite', name: site.name},
+} %}
+
+{% block body %}
+    <section class="hero">
+        <h1>{{ site.texts.homeTitle|default('') ?: site.name }}</h1>
+        {% if site.tagline %}<p class="lead">{{ site.tagline }}</p>{% endif %}
+        {% if site.texts.homeIntro|default('') %}<p>{{ site.texts.homeIntro }}</p>{% endif %}
+        {% if site_feature('contact') %}<p><a class="btn" href="{{ path('site_contact') }}">{{ 'contact.title'|trans }}</a></p>{% endif %}
+    </section>
+
+    {% if posts is not empty %}
+        <section class="latest">
+            <h2>{{ 'home.latest'|trans }}</h2>
+            <div class="grid">{% for card in posts %}{{ include('@DddSite/theme/_/post_card.html.twig', {card: card}) }}{% endfor %}</div>
+            <p><a href="{{ path('site_blog') }}">{{ 'home.all_posts'|trans }}</a></p>
+        </section>
+    {% endif %}
+{% endblock %}

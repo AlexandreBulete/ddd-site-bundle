@@ -1,0 +1,21 @@
+{% extends '@DddSite/theme/layout.html.twig' %}
+{% trans_default_domain 'ddd_site_theme' %}
+
+{% set seo_kind = 'page' %}
+{% set seo_ref = page.id %}
+{% set crumbs = [{name: 'nav.home'|trans, url: path('site_home')}, {name: page.title}] %}
+{% set seo_vars = {
+    title: page.title,
+    description: page.body|excerpt(160),
+    schema: {'@type': 'WebPage', name: page.title, dateModified: page.updatedAt|date('c')},
+    breadcrumbs: crumbs,
+} %}
+
+{% block body %}
+    {{ include('@DddSite/theme/_/crumbs.html.twig', {items: crumbs}) }}
+    <article class="standalone">
+        <h1>{{ page.title }}</h1>
+        <p class="meta">{{ 'page.updated'|trans({date: page.updatedAt|long_date}) }}</p>
+        <div class="prose">{{ page.body|page_markdown }}</div>
+    </article>
+{% endblock %}

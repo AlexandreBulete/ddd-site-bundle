@@ -1,0 +1,9 @@
+{#- Previous and next pages: route, params, page, lastPage. -#}
+{% trans_default_domain 'ddd_site_theme' %}
+{% if lastPage > 1 %}
+    <nav class="pager" aria-label="{{ 'pager.label'|trans }}">
+        {% if page > 1 %}<a rel="prev" href="{{ path(route, params|merge(page > 2 ? {page: page - 1} : {})) }}">{{ 'pager.previous'|trans }}</a>{% endif %}
+        <span>{{ 'pager.position'|trans({page: page, last: lastPage}) }}</span>
+        {% if page < lastPage %}<a rel="next" href="{{ path(route, params|merge({page: page + 1})) }}">{{ 'pager.next'|trans }}</a>{% endif %}
+    </nav>
+{% endif %}

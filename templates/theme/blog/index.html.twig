@@ -1,0 +1,46 @@
+{% extends '@DddSite/theme/layout.html.twig' %}
+{% trans_default_domain 'ddd_site_theme' %}
+
+{% if category %}
+    {% set seo_kind = 'blog_category' %}
+    {% set seo_ref = category.id %}
+{% endif %}
+{% set title = category ? category.name : 'blog.title'|trans %}
+{% set lead = category and category.description ? category.description : site.texts.blogLead|default('') %}
+{% set crumbs = category
+    ? [{name: 'nav.home'|trans, url: path('site_home')}, {name: 'blog.title'|trans, url: path('site_blog')}, {name: category.name}]
+    : [{name: 'nav.home'|trans, url: path('site_home')}, {name: 'blog.title'|trans}] %}
+{% set seo_vars = {
+    title: title,
+    description: lead ?: site.texts.metaDescription|default(''),
+    url: category ? path('site_blog_category', {slug: category.slug}|merge(page > 1 ? {page: page} : {})) : path('site_blog', page > 1 ? {page: page} : {}),
+    schema: {'@type': 'CollectionPage', name: title},
+    breadcrumbs: crumbs,
+} %}
+
+{% block body %}
+    {{ include('@DddSite/theme/_/crumbs.html.twig', {items: crumbs}) }}
+    <h1>{{ title }}</h1>
+    {% if lead %}<p class="lead">{{ lead }}</p>{% endif %}
+
+    {% if categories is not empty %}
+        <nav class="chips" aria-label="{{ 'blog.categories'|trans }}">
+            <a href="{{ path('site_blog') }}"{% if not category %} aria-current="page"{% endif %}>{{ 'blog.all'|trans }}</a>
+            {% for item in categories %}
+                <a href="{{ path('site_blog_category', {slug: item.category.slug}) }}"{% if category and category.id.equals(item.category.id) %} aria-current="page"{% endif %}>{{ item.category.name }} <small>{{ item.posts }}</small></a>
+            {% endfor %}
+        </nav>
+    {% endif %}
+
+    {% if featured %}
+        <div class="featured">{{ include('@DddSite/theme/_/post_card.html.twig', {card: featured, size: 'visual_featured'}) }}</div>
+    {% endif %}
+
+    {% if posts is empty and not featured %}
+        <p class="empty">{{ 'blog.empty'|trans }}</p>
+    {% elseif posts is not empty %}
+        <div class="grid">{% for card in posts %}{{ include('@DddSite/theme/_/post_card.html.twig', {card: card}) }}{% endfor %}</div>
+    {% endif %}
+
+    {{ include('@DddSite/theme/_/pager.html.twig', {route: category ? 'site_blog_category' : 'site_blog', params: category ? {slug: category.slug} : {}}) }}
+{% endblock %}
