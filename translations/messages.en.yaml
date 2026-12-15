@@ -28,6 +28,24 @@ site:
         logo_usage: "Site logo"
 
 ddd_site:
+    theme:
+        section:
+            home: "Home"
+            contact: "Contact"
+            seo: "Search engines"
+            footer: "Footer"
+        text:
+            home_title: "Home headline"
+            home_title_help: "The home page's headline. Empty: the site's name."
+            home_intro: "Home introduction"
+            home_intro_help: "The paragraph under the home page's headline."
+            blog_lead: "Blog lead"
+            blog_lead_help: "The paragraph at the top of the blog."
+            contact_lead: "Contact page text"
+            contact_lead_help: "Above the form."
+            footer_text: "Footer text"
+            meta_description: "Description for search engines"
+            meta_description_help: "For the pages without one of their own. About 160 characters."
     section:
         texts: "Texts"
     seo:

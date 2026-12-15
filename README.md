@@ -155,6 +155,8 @@ twig:
 
 The theme prints the site's texts when they are declared: `homeTitle`,
 `homeIntro`, `blogLead`, `contactLead`, `footerText`, `metaDescription`.
+The Flex recipe declares them, labelled by the bundle's translations
+(`ddd_site.theme.text.*`, `ddd_site.theme.section.*`).
 Twig filters for every template: `long_date`, `number`, `excerpt`
 (`ddd_site.timezone` for the dates); `site_feature('blog')` tells whether a
 package is there.

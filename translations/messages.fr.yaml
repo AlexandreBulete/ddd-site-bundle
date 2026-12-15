@@ -28,6 +28,24 @@ site:
         logo_usage: "Logo du site"
 
 ddd_site:
+    theme:
+        section:
+            home: "Accueil"
+            contact: "Contact"
+            seo: "Moteurs de recherche"
+            footer: "Pied de page"
+        text:
+            home_title: "Titre de l'accueil"
+            home_title_help: "Le grand titre de la page d'accueil. Vide : le nom du site."
+            home_intro: "Introduction de l'accueil"
+            home_intro_help: "Le paragraphe sous le titre de l'accueil."
+            blog_lead: "Chapeau du blog"
+            blog_lead_help: "Le paragraphe en haut du blog."
+            contact_lead: "Texte de la page contact"
+            contact_lead_help: "Au-dessus du formulaire."
+            footer_text: "Texte du pied de page"
+            meta_description: "Description pour les moteurs"
+            meta_description_help: "Pour les pages qui n'ont pas la leur. 160 caractères environ."
     section:
         texts: "Textes"
     seo:
