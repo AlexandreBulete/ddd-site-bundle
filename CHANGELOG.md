@@ -1,3 +1,12 @@
+## [1.4.0] - 2026-12-15
+
+### 🚀 Features
+
+- The home page of the default site shows the testimonials, with ddd-testimonial-bundle
+
+### 📚 Documentation
+
+- Update CHANGELOG.md for 1.3.0
 ## [1.3.0] - 2026-12-15
 
 ### 🚀 Features
