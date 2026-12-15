@@ -7,6 +7,7 @@ nav:
 home:
     latest: "Latest posts"
     all_posts: "All posts"
+    testimonials: "What they say"
 blog:
     title: "Blog"
     all: "All"
@@ -29,3 +30,5 @@ contact:
     submit: "Send"
     thanks: "Thank you, your message is on its way."
     another: "Write another message"
+testimonial:
+    rating: "{rating, plural, one {# star} other {# stars}} out of 5"

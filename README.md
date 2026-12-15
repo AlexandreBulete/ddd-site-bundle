@@ -122,6 +122,7 @@ ddd_site:
         pages: true       # /{slug}, ddd-page-bundle, last of all routes
         blog: true        # /blog, /blog/category/{slug}, /blog/{slug}, ddd-blog-bundle
         contact: true     # /contact, ddd-contact-bundle
+        testimonials: true # three on the home page, ddd-testimonial-bundle
         paths: { blog: blog, category: category, contact: contact }
         posts_per_page: 9
 
@@ -138,7 +139,7 @@ The routes are `site_home`, `site_page`, `site_blog`, `site_blog_category`,
 once a post is published in the language), and with ddd-seo-bundle the
 `page`, `post` and `blog_category` kinds and their forms. With
 ddd-media-bundle it declares the image sizes the theme prints (`site_logo`,
-`visual_card`, `visual_featured`, `visual_post`). The application's own
+`visual_card`, `visual_featured`, `visual_post`, `testimonial_photo`). The application's own
 settings win over each.
 
 **Restyling.** The templates live under `@DddSite/theme/` (`layout`, `home`,
@@ -157,6 +158,8 @@ The theme prints the site's texts when they are declared: `homeTitle`,
 `homeIntro`, `blogLead`, `contactLead`, `footerText`, `metaDescription`.
 The Flex recipe declares them, labelled by the bundle's translations
 (`ddd_site.theme.text.*`, `ddd_site.theme.section.*`).
+With ddd-testimonial-bundle, the home page shows the three first testimonials
+online in the page's language (`_/testimonial.html.twig`).
 Twig filters for every template: `long_date`, `number`, `excerpt`
 (`ddd_site.timezone` for the dates); `site_feature('blog')` tells whether a
 package is there.

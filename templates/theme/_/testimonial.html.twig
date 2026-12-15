@@ -1,0 +1,9 @@
+{% trans_default_domain 'ddd_site_theme' %}
+<figure class="testimonial">
+    {% if testimonial.rating %}<p class="stars" role="img" aria-label="{{ 'testimonial.rating'|trans({rating: testimonial.rating}) }}">{% for star in 1..5 %}{% if star <= testimonial.rating %}★{% else %}<span>★</span>{% endif %}{% endfor %}</p>{% endif %}
+    <blockquote>{{ testimonial.text|nl2br }}</blockquote>
+    <figcaption>
+        {% if testimonial.photoUrl %}<img src="{{ testimonial.photoUrl }}" alt="" width="64" height="64" loading="lazy">{% endif %}
+        <span><strong>{{ testimonial.author }}</strong>{% if testimonial.context %}<br><small>{{ testimonial.context }}</small>{% endif %}</span>
+    </figcaption>
+</figure>

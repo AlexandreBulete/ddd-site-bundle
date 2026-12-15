@@ -113,6 +113,17 @@ h3 { font-size: 1.15rem; margin: 0 0 .4em; }
 .card h3 a:hover { color: var(--accent); }
 .card p { margin: .4rem 0 0; }
 .featured .card { flex-direction: row; flex-wrap: wrap; margin-block: 1.5rem; }
+.testimonial { margin: 0; padding: 1.25rem 1.4rem; border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); }
+.testimonial blockquote { margin: 0; font-size: 1.05rem; quotes: "“" "”"; }
+:lang(fr) .testimonial blockquote { quotes: "«\00a0" "\00a0»"; }
+:lang(es) .testimonial blockquote { quotes: "«" "»"; }
+.testimonial blockquote::before { content: open-quote; }
+.testimonial blockquote::after { content: close-quote; }
+.testimonial figcaption { display: flex; align-items: center; gap: .75rem; margin-top: 1rem; }
+.testimonial figcaption img { width: 64px; height: 64px; border-radius: 50%; object-fit: cover; }
+.testimonial small { color: var(--muted); }
+.stars { margin: 0 0 .5rem; color: var(--accent); letter-spacing: .1em; }
+.stars span { color: var(--line); }
 .featured .card-visual { flex: 1 1 420px; aspect-ratio: 32 / 9; }
 .featured .card-body { flex: 1 1 280px; align-self: center; }
 .chips { display: flex; flex-wrap: wrap; gap: .5rem; margin-block: 1.5rem; }

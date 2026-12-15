@@ -37,6 +37,7 @@ return static function (ContainerConfigurator $container): void {
             $src . '/Infrastructure/Page',
             $src . '/Infrastructure/Menu',
             $src . '/Infrastructure/Blog',
+            $src . '/Infrastructure/Testimonial',
             // An interface, not a service.
             $src . '/Infrastructure/Languages/PublishedContentInterface.php',
         ]);

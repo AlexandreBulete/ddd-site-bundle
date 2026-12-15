@@ -42,7 +42,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_it
  * @phpstan-import-type FieldRule from ConfiguredSiteSchema
  * @phpstan-import-type SectionRule from ConfiguredSiteSchema
  *
- * @phpstan-type PublicConfig array{enabled: bool, home: bool, pages: bool, blog: bool, contact: bool, posts_per_page: int, paths: array{blog: string, category: string, contact: string}}
+ * @phpstan-type PublicConfig array{enabled: bool, home: bool, pages: bool, blog: bool, contact: bool, testimonials: bool, posts_per_page: int, paths: array{blog: string, category: string, contact: string}}
  * @phpstan-type SiteConfig array{admin: array{enabled: bool}, public: PublicConfig, timezone: ?string, default_name: string, placement_routes: array<string, string>, fixed_pages: array<string, list<string>>, category_description_texts: list<string>, twig_global: string|false, sections: array<string, SectionRule>, fields: array<string, FieldRule>, texts: array<string, TextRule>}
  */
 final class DddSiteBundle extends AbstractBundle
@@ -60,6 +60,8 @@ final class DddSiteBundle extends AbstractBundle
         'visual_card' => ['quality' => 82, 'filters' => ['thumbnail' => ['size' => [720, 405], 'mode' => 'outbound']]],
         'visual_featured' => ['quality' => 82, 'filters' => ['thumbnail' => ['size' => [1600, 450], 'mode' => 'outbound']]],
         'visual_post' => ['quality' => 85, 'filters' => ['thumbnail' => ['size' => [1600, 686], 'mode' => 'outbound']]],
+        // The author of a testimonial, in a 64 px circle.
+        'testimonial_photo' => ['quality' => 82, 'filters' => ['thumbnail' => ['size' => [128, 128], 'mode' => 'outbound']]],
     ];
 
     public function configure(DefinitionConfigurator $definition): void
@@ -145,6 +147,7 @@ final class DddSiteBundle extends AbstractBundle
                     ->booleanNode('pages')->defaultTrue()->info('With ddd-page-bundle: the pages at /{slug}, last of all routes.')->end()
                     ->booleanNode('blog')->defaultTrue()->info('With ddd-blog-bundle: the blog, its categories and its posts.')->end()
                     ->booleanNode('contact')->defaultTrue()->info('With ddd-contact-bundle: a contact page.')->end()
+                    ->booleanNode('testimonials')->defaultTrue()->info('With ddd-testimonial-bundle: the testimonials online on the home page, three at most.')->end()
                     ->integerNode('posts_per_page')->defaultValue(9)->min(1)->end()
                     ->arrayNode('paths')
                         ->info('The words of the addresses: /blog, /blog/category/{slug}, /contact.')
@@ -254,6 +257,7 @@ final class DddSiteBundle extends AbstractBundle
         $seo = self::hasBundle($builder, 'AlexandreBulete\\DddSeoBundle\\DddSeoBundle');
         $menu = self::hasBundle($builder, 'AlexandreBulete\\DddMenuBundle\\DddMenuBundle');
         $contact = self::hasBundle($builder, 'AlexandreBulete\\DddContactBundle\\DddContactBundle');
+        $testimonial = self::hasBundle($builder, 'AlexandreBulete\\DddTestimonialBundle\\DddTestimonialBundle');
 
         $public = $config['public'];
         $routes = [
@@ -274,6 +278,7 @@ final class DddSiteBundle extends AbstractBundle
                 'menu' => $menu,
                 'seo' => $seo,
                 'contact' => $routes['contact'],
+                'testimonials' => $routes['home'] && $config['public']['testimonials'] && $testimonial,
                 'antispam' => self::hasBundle($builder, 'AlexandreBulete\\DddAntispamBundle\\DddAntispamBundle'),
             ]);
         self::publicControllers($container, $routes, $public['posts_per_page']);
@@ -298,6 +303,9 @@ final class DddSiteBundle extends AbstractBundle
         }
         if ($blog) {
             $container->import($this->getPath() . '/config/services_blog.php');
+        }
+        if ($testimonial && $routes['home'] && $config['public']['testimonials']) {
+            $container->import($this->getPath() . '/config/services_testimonial.php');
         }
         if ($seo) {
             $container->import($this->getPath() . '/config/services_seo.php');

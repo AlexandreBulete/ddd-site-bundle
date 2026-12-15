@@ -7,6 +7,7 @@ nav:
 home:
     latest: "Derniers articles"
     all_posts: "Tous les articles"
+    testimonials: "Ils en parlent"
 blog:
     title: "Blog"
     all: "Tous"
@@ -29,3 +30,5 @@ contact:
     submit: "Envoyer"
     thanks: "Merci, votre message est bien parti."
     another: "Écrire un autre message"
+testimonial:
+    rating: "{rating, plural, one {# étoile} other {# étoiles}} sur 5"
