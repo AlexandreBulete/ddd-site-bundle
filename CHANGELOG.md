@@ -1,3 +1,12 @@
+## [1.5.0] - 2026-12-16
+
+### 🚀 Features
+
+- The default site declares the menu zones its theme prints, and its own pages as link destinations
+
+### 📚 Documentation
+
+- Update CHANGELOG.md for 1.4.0
 ## [1.4.0] - 2026-12-15
 
 ### 🚀 Features
