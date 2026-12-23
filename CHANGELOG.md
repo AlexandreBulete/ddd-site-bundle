@@ -1,3 +1,12 @@
+## [1.7.0] - 2026-12-23
+
+### 🚀 Features
+
+- Portfolio sections, some categories at their own address
+
+### 📚 Documentation
+
+- Update CHANGELOG.md for 1.6.0
 ## [1.6.0] - 2026-12-23
 
 ### 🚀 Features
