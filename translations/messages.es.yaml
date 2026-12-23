@@ -6,4 +6,5 @@ ddd_site:
         route:
             home: "Inicio"
             blog: "Blog"
+            portfolio: "Portafolio"
             contact: "Contacto"

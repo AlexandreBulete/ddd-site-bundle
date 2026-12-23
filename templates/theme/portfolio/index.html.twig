@@ -1,0 +1,40 @@
+{% extends '@DddSite/theme/layout.html.twig' %}
+{% trans_default_domain 'ddd_site_theme' %}
+
+{% if category %}
+    {% set seo_kind = 'portfolio_category' %}
+    {% set seo_ref = category.id %}
+{% endif %}
+{% set title = category ? category.name : 'portfolio.title'|trans %}
+{% set lead = category and category.description ? category.description : site.texts.portfolioLead|default('') %}
+{% set crumbs = category
+    ? [{name: 'nav.home'|trans, url: path('site_home')}, {name: 'portfolio.title'|trans, url: path('site_portfolio')}, {name: category.name}]
+    : [{name: 'nav.home'|trans, url: path('site_home')}, {name: 'portfolio.title'|trans}] %}
+{% set seo_vars = {
+    title: title,
+    description: lead ?: site.texts.metaDescription|default(''),
+    url: category ? path('site_portfolio_category', {slug: category.slug}) : path('site_portfolio'),
+    schema: {'@type': 'CollectionPage', name: title},
+    breadcrumbs: crumbs,
+} %}
+
+{% block body %}
+    {{ include('@DddSite/theme/_/crumbs.html.twig', {items: crumbs}) }}
+    <h1>{{ title }}</h1>
+    {% if lead %}<p class="lead">{{ lead }}</p>{% endif %}
+
+    {% if categories|length > 1 %}
+        <nav class="chips" aria-label="{{ 'portfolio.categories'|trans }}">
+            <a href="{{ path('site_portfolio') }}"{% if not category %} aria-current="page"{% endif %}>{{ 'portfolio.all'|trans }}</a>
+            {% for item in categories %}
+                <a href="{{ path('site_portfolio_category', {slug: item.category.slug}) }}"{% if category and category.id.equals(item.category.id) %} aria-current="page"{% endif %}>{{ item.category.name }} <small>{{ item.works }}</small></a>
+            {% endfor %}
+        </nav>
+    {% endif %}
+
+    {% if works is empty %}
+        <p class="empty">{{ 'portfolio.empty'|trans }}</p>
+    {% else %}
+        <div class="works">{% for card in works %}{{ include('@DddSite/theme/_/work_card.html.twig', {card: card}) }}{% endfor %}</div>
+    {% endif %}
+{% endblock %}

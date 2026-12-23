@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AlexandreBulete\DddSiteBundle;
 
 use AlexandreBulete\DddSiteBundle\Infrastructure\Blog\PublishedPosts;
+use AlexandreBulete\DddSiteBundle\Infrastructure\Portfolio\PublishedWorks;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Config\ConfiguredSiteSchema;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Doctrine\DoctrineSiteSettingsRepository;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Doctrine\Type\LocaleType;
@@ -15,6 +16,7 @@ use AlexandreBulete\DddSiteBundle\Infrastructure\Languages\FixedPageLanguages;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Languages\PublishedContentInterface;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Routing\PublicRoutes;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Symfony\Controller\BlogController;
+use AlexandreBulete\DddSiteBundle\Infrastructure\Symfony\Controller\PortfolioController;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Symfony\Controller\ContactController;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Symfony\Controller\HomeController;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Symfony\Controller\PageController;
@@ -42,7 +44,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_it
  * @phpstan-import-type FieldRule from ConfiguredSiteSchema
  * @phpstan-import-type SectionRule from ConfiguredSiteSchema
  *
- * @phpstan-type PublicConfig array{enabled: bool, home: bool, pages: bool, blog: bool, contact: bool, testimonials: bool, posts_per_page: int, paths: array{blog: string, category: string, contact: string}}
+ * @phpstan-type PublicConfig array{enabled: bool, home: bool, pages: bool, blog: bool, portfolio: bool, contact: bool, testimonials: bool, posts_per_page: int, paths: array{blog: string, category: string, contact: string, portfolio: string}}
  * @phpstan-type SiteConfig array{admin: array{enabled: bool}, public: PublicConfig, timezone: ?string, default_name: string, placement_routes: array<string, string>, fixed_pages: array<string, list<string>>, category_description_texts: list<string>, twig_global: string|false, sections: array<string, SectionRule>, fields: array<string, FieldRule>, texts: array<string, TextRule>}
  */
 final class DddSiteBundle extends AbstractBundle
@@ -62,6 +64,9 @@ final class DddSiteBundle extends AbstractBundle
         'visual_post' => ['quality' => 85, 'filters' => ['thumbnail' => ['size' => [1600, 686], 'mode' => 'outbound']]],
         // The author of a testimonial, in a 64 px circle.
         'testimonial_photo' => ['quality' => 82, 'filters' => ['thumbnail' => ['size' => [128, 128], 'mode' => 'outbound']]],
+        // Works: a cover in a list, uncropped; a picture on the work's page.
+        'work_card' => ['quality' => 82, 'filters' => ['relative_resize' => ['widen' => 800]]],
+        'work_large' => ['quality' => 86, 'filters' => ['thumbnail' => ['size' => [2000, 2000], 'mode' => 'inset']]],
     ];
 
     public function configure(DefinitionConfigurator $definition): void
@@ -146,15 +151,17 @@ final class DddSiteBundle extends AbstractBundle
                     ->booleanNode('home')->defaultTrue()->info('The home page, at /.')->end()
                     ->booleanNode('pages')->defaultTrue()->info('With ddd-page-bundle: the pages at /{slug}, last of all routes.')->end()
                     ->booleanNode('blog')->defaultTrue()->info('With ddd-blog-bundle: the blog, its categories and its posts.')->end()
+                    ->booleanNode('portfolio')->defaultTrue()->info('With ddd-portfolio-bundle: the portfolio, its categories and its works, and the featured works on the home page.')->end()
                     ->booleanNode('contact')->defaultTrue()->info('With ddd-contact-bundle: a contact page.')->end()
                     ->booleanNode('testimonials')->defaultTrue()->info('With ddd-testimonial-bundle: the testimonials online on the home page, three at most.')->end()
                     ->integerNode('posts_per_page')->defaultValue(9)->min(1)->end()
                     ->arrayNode('paths')
-                        ->info('The words of the addresses: /blog, /blog/category/{slug}, /contact.')
+                        ->info('The words of the addresses: /blog, /blog/category/{slug}, /portfolio, /portfolio/category/{slug}, /contact.')
                         ->addDefaultsIfNotSet()
                         ->children()
                             ->append($segment('blog', 'blog'))
                             ->append($segment('category', 'category'))
+                            ->append($segment('portfolio', 'portfolio'))
                             ->append($segment('contact', 'contact'))
                         ->end()
                     ->end()
@@ -258,12 +265,14 @@ final class DddSiteBundle extends AbstractBundle
         $menu = self::hasBundle($builder, 'AlexandreBulete\\DddMenuBundle\\DddMenuBundle');
         $contact = self::hasBundle($builder, 'AlexandreBulete\\DddContactBundle\\DddContactBundle');
         $testimonial = self::hasBundle($builder, 'AlexandreBulete\\DddTestimonialBundle\\DddTestimonialBundle');
+        $portfolio = self::hasBundle($builder, 'AlexandreBulete\\DddPortfolioBundle\\DddPortfolioBundle');
 
         $public = $config['public'];
         $routes = [
             'home' => $public['enabled'] && $public['home'],
             'pages' => $public['enabled'] && $public['pages'] && $page,
             'blog' => $public['enabled'] && $public['blog'] && $blog,
+            'portfolio' => $public['enabled'] && $public['portfolio'] && $portfolio,
             'contact' => $public['enabled'] && $public['contact'] && $contact,
         ];
         $services->get(PublicRoutes::class)
@@ -274,6 +283,7 @@ final class DddSiteBundle extends AbstractBundle
             ->arg('$timezone', $config['timezone'])
             ->arg('$features', [
                 'blog' => $blog,
+                'portfolio' => $routes['portfolio'],
                 'pages' => $page,
                 'menu' => $menu,
                 'seo' => $seo,
@@ -286,6 +296,9 @@ final class DddSiteBundle extends AbstractBundle
         // is published in it.
         if ($routes['blog'] && !isset($fixedPages['site_blog'])) {
             $fixedPages['site_blog'] = [PublishedPosts::KIND];
+        }
+        if ($routes['portfolio'] && !isset($fixedPages['site_portfolio'])) {
+            $fixedPages['site_portfolio'] = [PublishedWorks::KIND];
         }
         $services->get(FixedPageLanguages::class)
             ->arg('$fixedPages', $fixedPages)
@@ -304,6 +317,9 @@ final class DddSiteBundle extends AbstractBundle
         if ($blog) {
             $container->import($this->getPath() . '/config/services_blog.php');
         }
+        if ($portfolio && $routes['portfolio']) {
+            $container->import($this->getPath() . '/config/services_portfolio.php');
+        }
         if ($testimonial && $routes['home'] && $config['public']['testimonials']) {
             $container->import($this->getPath() . '/config/services_testimonial.php');
         }
@@ -315,6 +331,9 @@ final class DddSiteBundle extends AbstractBundle
         }
         if ($seo && $blog) {
             $container->import($this->getPath() . '/config/services_seo_blog.php');
+        }
+        if ($seo && $portfolio && $routes['portfolio']) {
+            $container->import($this->getPath() . '/config/services_seo_portfolio.php');
         }
         if ($page && $menu) {
             $container->import($this->getPath() . '/config/services_menu.php');
@@ -331,7 +350,7 @@ final class DddSiteBundle extends AbstractBundle
      * The controllers of the routes switched on, and only them: each needs
      * its package's services.
      *
-     * @param array{home: bool, pages: bool, blog: bool, contact: bool} $routes
+     * @param array{home: bool, pages: bool, blog: bool, portfolio: bool, contact: bool} $routes
      */
     private static function publicControllers(ContainerConfigurator $container, array $routes, int $postsPerPage): void
     {
@@ -339,6 +358,7 @@ final class DddSiteBundle extends AbstractBundle
             HomeController::class => $routes['home'],
             PageController::class => $routes['pages'],
             BlogController::class => $routes['blog'],
+            PortfolioController::class => $routes['portfolio'],
             ContactController::class => $routes['contact'],
         ]);
         foreach (array_keys($controllers) as $class) {
@@ -402,6 +422,7 @@ final class DddSiteBundle extends AbstractBundle
 
         $page = self::hasBundle($builder, 'AlexandreBulete\\DddPageBundle\\DddPageBundle');
         $blog = self::hasBundle($builder, 'AlexandreBulete\\DddBlogBundle\\DddBlogBundle');
+        $portfolio = self::hasBundle($builder, 'AlexandreBulete\\DddPortfolioBundle\\DddPortfolioBundle');
         // The default theme's stylesheet: asset('ddd-site/theme.css').
         if (class_exists(AssetMapper::class)) {
             $builder->prependExtensionConfig('framework', [
@@ -421,6 +442,9 @@ final class DddSiteBundle extends AbstractBundle
             if ($blog && true === self::rawSetting($builder, 'public.blog', true)) {
                 $builder->prependExtensionConfig('blog', ['public_routes' => ['post' => 'site_post', 'category' => 'site_blog_category']]);
             }
+            if ($portfolio && true === self::rawSetting($builder, 'public.portfolio', true)) {
+                $builder->prependExtensionConfig('portfolio', ['public_routes' => ['work' => 'site_portfolio_work', 'category' => 'site_portfolio_category']]);
+            }
             // The menus the default theme prints, and its own pages as
             // destinations of a link, labelled in each language.
             if (self::hasBundle($builder, 'AlexandreBulete\\DddMenuBundle\\DddMenuBundle')) {
@@ -428,7 +452,7 @@ final class DddSiteBundle extends AbstractBundle
             }
         }
         if (self::hasBundle($builder, 'AlexandreBulete\\DddSeoBundle\\DddSeoBundle')) {
-            $builder->prependExtensionConfig('seo', self::seoDefaults($page, $blog));
+            $builder->prependExtensionConfig('seo', self::seoDefaults($page, $blog, $portfolio && true === self::rawSetting($builder, 'public.portfolio', true)));
         }
 
         if (true === self::rawSetting($builder, 'admin.enabled', true)) {
@@ -454,6 +478,9 @@ final class DddSiteBundle extends AbstractBundle
         if ($blog && true === self::rawSetting($builder, 'public.blog', true)) {
             $routes['site_blog'] = 'ddd_site.menu.route.blog';
         }
+        if (self::hasBundle($builder, 'AlexandreBulete\\DddPortfolioBundle\\DddPortfolioBundle') && true === self::rawSetting($builder, 'public.portfolio', true)) {
+            $routes['site_portfolio'] = 'ddd_site.menu.route.portfolio';
+        }
         if ($contact && true === self::rawSetting($builder, 'public.contact', true)) {
             $routes['site_contact'] = 'ddd_site.menu.route.contact';
         }
@@ -474,7 +501,7 @@ final class DddSiteBundle extends AbstractBundle
      *
      * @return array<string, mixed>
      */
-    private static function seoDefaults(bool $page, bool $blog): array
+    private static function seoDefaults(bool $page, bool $blog, bool $portfolio): array
     {
         $config = ['kinds' => [], 'forms' => [], 'routes' => ['site_home' => 'ddd_site.seo.route.home']];
         if ($page) {
@@ -500,6 +527,11 @@ final class DddSiteBundle extends AbstractBundle
             $config['forms']['AlexandreBulete\\DddBlogBundle\\Infrastructure\\Symfony\\Form\\Type\\PostType'] = 'post';
             $config['forms']['AlexandreBulete\\DddBlogBundle\\Infrastructure\\Symfony\\Form\\Type\\CategoryType'] = 'blog_category';
             $config['routes']['site_blog'] = 'ddd_site.seo.route.blog';
+        }
+        // The works and categories are SEO kinds of ddd-portfolio-bundle; the
+        // portfolio's own page is the site's.
+        if ($portfolio) {
+            $config['routes']['site_portfolio'] = 'ddd_site.seo.route.portfolio';
         }
 
         return $config;

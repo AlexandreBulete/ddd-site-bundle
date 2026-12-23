@@ -35,6 +35,7 @@ ddd_site:
         route:
             home: "Home"
             blog: "Blog"
+            portfolio: "Portfolio"
             contact: "Contact"
     theme:
         section:
@@ -49,6 +50,8 @@ ddd_site:
             home_intro_help: "The paragraph under the home page's headline."
             blog_lead: "Blog lead"
             blog_lead_help: "The paragraph at the top of the blog."
+            portfolio_lead: "Portfolio lead"
+            portfolio_lead_help: "The paragraph at the top of the portfolio."
             contact_lead: "Contact page text"
             contact_lead_help: "Above the form."
             footer_text: "Footer text"
@@ -64,6 +67,7 @@ ddd_site:
         route:
             home: "Home"
             blog: "Blog"
+            portfolio: "Portfolio"
         variable:
             page_title: "the page's title"
             post_title: "the post's title"

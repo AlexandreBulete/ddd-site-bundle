@@ -1,0 +1,66 @@
+{% extends '@DddSite/theme/layout.html.twig' %}
+{% trans_default_domain 'ddd_site_theme' %}
+
+{% set seo_kind = 'portfolio_work' %}
+{% set seo_ref = work.id %}
+{% set pictures = media_list(work.images) %}
+{% set cover = pictures|first ?: null %}
+{% set description = work.summary ?: work.description|excerpt(160) %}
+{% set crumbs = [{name: 'nav.home'|trans, url: path('site_home')}, {name: 'portfolio.title'|trans, url: path('site_portfolio')}]
+    |merge(category ? [{name: category.name, url: path('site_portfolio_category', {slug: category.slug})}] : [])
+    |merge([{name: work.title}]) %}
+{% set seo_vars = {
+    title: work.title,
+    category: category ? category.name : null,
+    description: description,
+    image: cover ? media_url(cover, 'work_large') : null,
+    schema: {
+        '@type': 'CreativeWork',
+        name: work.title,
+        description: description,
+        dateCreated: work.year ? work.year ~ '',
+        image: cover ? absolute_url(media_url(cover, 'work_large')),
+        genre: category ? category.name,
+        url: work.link,
+    },
+    breadcrumbs: crumbs,
+} %}
+
+{% block body %}
+    {{ include('@DddSite/theme/_/crumbs.html.twig', {items: crumbs}) }}
+    <article class="work">
+        <header>
+            {% if category %}<p class="kicker"><a href="{{ path('site_portfolio_category', {slug: category.slug}) }}">{{ category.name }}</a>{% if work.year %} · {{ work.year }}{% endif %}</p>
+            {% elseif work.year %}<p class="kicker">{{ work.year }}</p>{% endif %}
+            <h1>{{ work.title }}</h1>
+            {% if work.summary %}<p class="lead">{{ work.summary }}</p>{% endif %}
+        </header>
+
+        {% if pictures is not empty %}
+            <div class="work-pictures">
+                {% for picture in pictures %}
+                    <figure>
+                        <img src="{{ media_url(picture, 'work_large') }}" alt="{{ picture.alt|default('') }}"{% if picture.width and picture.height %} width="{{ picture.width }}" height="{{ picture.height }}"{% endif %}{% if not loop.first %} loading="lazy"{% endif %}>
+                    </figure>
+                {% endfor %}
+            </div>
+        {% endif %}
+
+        <div class="work-text">
+            {% if work.facts is not empty or work.link %}
+                <dl class="work-facts">
+                    {% for fact in work.facts %}<div><dt>{{ fact.label }}</dt><dd>{{ fact.value }}</dd></div>{% endfor %}
+                    {% if work.link %}<div><dt>{{ 'portfolio.link'|trans }}</dt><dd><a href="{{ work.link }}" rel="noopener">{{ work.link|replace({'https://': '', 'http://': ''})|trim('/', 'right') }}</a></dd></div>{% endif %}
+                </dl>
+            {% endif %}
+            {% if work.description %}<div class="prose">{{ work.description|work_markdown }}</div>{% endif %}
+        </div>
+    </article>
+
+    {% if same is not empty %}
+        <section class="related">
+            <h2>{{ 'portfolio.same_category'|trans }}</h2>
+            <div class="works">{% for card in same %}{{ include('@DddSite/theme/_/work_card.html.twig', {card: card}) }}{% endfor %}</div>
+        </section>
+    {% endif %}
+{% endblock %}

@@ -8,6 +8,7 @@ use AlexandreBulete\DddSiteBundle\Infrastructure\Symfony\Controller\BlogControll
 use AlexandreBulete\DddSiteBundle\Infrastructure\Symfony\Controller\ContactController;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Symfony\Controller\HomeController;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Symfony\Controller\PageController;
+use AlexandreBulete\DddSiteBundle\Infrastructure\Symfony\Controller\PortfolioController;
 use Symfony\Component\Config\Loader\Loader;
 use Symfony\Component\Routing\Route;
 use Symfony\Component\Routing\RouteCollection;
@@ -24,8 +25,8 @@ final class PublicRoutes extends Loader
     public const string SLUG = '[a-z0-9]+(?:-[a-z0-9]+)*';
 
     /**
-     * @param array{home: bool, pages: bool, blog: bool, contact: bool} $enabled
-     * @param array{blog: string, category: string, contact: string}    $paths
+     * @param array{home: bool, pages: bool, blog: bool, contact: bool, portfolio?: bool}  $enabled
+     * @param array{blog: string, category: string, contact: string, portfolio?: string} $paths
      */
     public function __construct(
         private readonly array $enabled,
@@ -50,6 +51,12 @@ final class PublicRoutes extends Loader
             $routes->add('site_blog', self::route($blog, BlogController::class . '::index'));
             $routes->add('site_blog_category', self::route($blog . '/' . $this->paths['category'] . '/{slug}', BlogController::class . '::category', ['slug' => self::SLUG]));
             $routes->add('site_post', self::route($blog . '/{slug}', BlogController::class . '::show', ['slug' => self::SLUG]));
+        }
+        if ($this->enabled['portfolio'] ?? false) {
+            $portfolio = '/' . ($this->paths['portfolio'] ?? 'portfolio');
+            $routes->add('site_portfolio', self::route($portfolio, PortfolioController::class . '::index'));
+            $routes->add('site_portfolio_category', self::route($portfolio . '/' . $this->paths['category'] . '/{slug}', PortfolioController::class . '::category', ['slug' => self::SLUG]));
+            $routes->add('site_portfolio_work', self::route($portfolio . '/{slug}', PortfolioController::class . '::show', ['slug' => self::SLUG]));
         }
         if ($this->enabled['contact']) {
             $routes->add('site_contact', self::route('/' . $this->paths['contact'], ContactController::class, methods: ['GET', 'POST']));

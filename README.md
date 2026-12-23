@@ -81,8 +81,10 @@ Each part loads only when its packages are installed.
 | ddd-seo-bundle | `AddressRedirects::move()` (a 301 from the old address, for the application's own contents), the site's name in the search preview |
 | + ddd-page-bundle | pages' SEO checks (`page`), sitemap, redirects after a new slug, `page` as a SEO content for the MCP tools |
 | + ddd-blog-bundle | the same for posts (`post`) and categories (`blog_category`) |
+| + ddd-portfolio-bundle | redirects after a work's or a category's new slug (their SEO kinds and sitemap come with the portfolio bundle) |
 | ddd-menu-bundle + ddd-page-bundle | the pages as menu destinations (offline ones left out, one link per language) |
 | ddd-blog-bundle | `posts` as a published content for the fixed pages |
+| ddd-portfolio-bundle | `works` as a published content for the fixed pages |
 
 Addresses come from the page and blog bundles' public routes
 (`page.public_route`, `blog.public_routes`).
@@ -121,9 +123,10 @@ ddd_site:
         home: true        # /
         pages: true       # /{slug}, ddd-page-bundle, last of all routes
         blog: true        # /blog, /blog/category/{slug}, /blog/{slug}, ddd-blog-bundle
+        portfolio: true   # /portfolio, /portfolio/category/{slug}, /portfolio/{slug}, ddd-portfolio-bundle
         contact: true     # /contact, ddd-contact-bundle
         testimonials: true # three on the home page, ddd-testimonial-bundle
-        paths: { blog: blog, category: category, contact: contact }
+        paths: { blog: blog, category: category, portfolio: portfolio, contact: contact }
         posts_per_page: 9
 
 # config/routes/ddd_site.yaml
@@ -133,18 +136,22 @@ ddd_site:
 ```
 
 The routes are `site_home`, `site_page`, `site_blog`, `site_blog_category`,
-`site_post` and `site_contact`, prefixed by language on a site in several
+`site_post`, `site_portfolio`, `site_portfolio_category`,
+`site_portfolio_work` and `site_contact`, prefixed by language on a site in several
 (`/en/blog`). Turned on, the bundle also sets what the others would ask for:
-`page.public_route`, `blog.public_routes`, the `blog` fixed page (offered
-once a post is published in the language), and with ddd-seo-bundle the
+`page.public_route`, `blog.public_routes`, `portfolio.public_routes`, the
+`blog` and `portfolio` fixed pages (offered once a post, a work, is published
+in the language), and with ddd-seo-bundle the
 `page`, `post` and `blog_category` kinds and their forms. With ddd-menu-bundle, the menu zones the theme prints (`main`, a single
 menu; `footer`, a column per menu) and its own pages as link destinations. With
 ddd-media-bundle it declares the image sizes the theme prints (`site_logo`,
-`visual_card`, `visual_featured`, `visual_post`, `testimonial_photo`). The application's own
+`visual_card`, `visual_featured`, `visual_post`, `testimonial_photo`,
+`work_card`, `work_large`). The application's own
 settings win over each.
 
 **Restyling.** The templates live under `@DddSite/theme/` (`layout`, `home`,
-`page`, `contact`, `blog/index`, `blog/show`, and the pieces in `_/`). Give
+`page`, `contact`, `blog/index`, `blog/show`, `portfolio/index`,
+`portfolio/show`, and the pieces in `_/`). Give
 the application a path for the `DddSite` namespace and override them one by
 one, or change the colours through the custom properties of
 `asset('ddd-site/theme.css')`:
@@ -156,11 +163,18 @@ twig:
 ```
 
 The theme prints the site's texts when they are declared: `homeTitle`,
-`homeIntro`, `blogLead`, `contactLead`, `footerText`, `metaDescription`.
+`homeIntro`, `blogLead`, `portfolioLead`, `contactLead`, `footerText`,
+`metaDescription` (`portfolioLead` is labelled by the bundle, declare it in
+`ddd_site.texts` to use it).
 The Flex recipe declares them, labelled by the bundle's translations
 (`ddd_site.theme.text.*`, `ddd_site.theme.section.*`).
 With ddd-testimonial-bundle, the home page shows the three first testimonials
 online in the page's language (`_/testimonial.html.twig`).
+With ddd-portfolio-bundle, it shows six featured works (the first six when
+none is featured), and the portfolio lists the works with their covers
+uncropped, filtered by category; a work's page shows all its pictures, its
+facts, its description and the other works of its category
+(`_/work_card.html.twig`).
 Twig filters for every template: `long_date`, `number`, `excerpt`
 (`ddd_site.timezone` for the dates); `site_feature('blog')` tells whether a
 package is there.

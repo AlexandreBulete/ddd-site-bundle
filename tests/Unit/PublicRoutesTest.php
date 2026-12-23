@@ -35,9 +35,19 @@ final class PublicRoutesTest extends TestCase
     }
 
     #[Test]
+    public function thePortfolioHasItsListItsCategoriesAndItsWorks(): void
+    {
+        $routes = $this->load(['home' => false, 'pages' => false, 'blog' => false, 'contact' => false, 'portfolio' => true], ['blog' => 'blog', 'category' => 'categorie', 'contact' => 'contact', 'portfolio' => 'creations']);
+
+        self::assertSame('/creations', $routes->get('site_portfolio')?->getPath());
+        self::assertSame('/creations/categorie/{slug}', $routes->get('site_portfolio_category')?->getPath());
+        self::assertSame('/creations/{slug}', $routes->get('site_portfolio_work')?->getPath());
+    }
+
+    #[Test]
     public function thePagesComeLastAndEveryRouteIsMarkedForTheLanguages(): void
     {
-        $routes = $this->load(['home' => true, 'pages' => true, 'blog' => true, 'contact' => true]);
+        $routes = $this->load(['home' => true, 'pages' => true, 'blog' => true, 'contact' => true, 'portfolio' => true]);
 
         $names = array_keys($routes->all());
         self::assertSame('site_page', end($names));
@@ -47,8 +57,8 @@ final class PublicRoutesTest extends TestCase
     }
 
     /**
-     * @param array{home: bool, pages: bool, blog: bool, contact: bool} $enabled
-     * @param array{blog: string, category: string, contact: string}    $paths
+     * @param array{home: bool, pages: bool, blog: bool, contact: bool, portfolio?: bool}  $enabled
+     * @param array{blog: string, category: string, contact: string, portfolio?: string} $paths
      */
     private function load(array $enabled, array $paths = ['blog' => 'blog', 'category' => 'category', 'contact' => 'contact']): RouteCollection
     {

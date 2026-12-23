@@ -7,7 +7,16 @@ nav:
 home:
     latest: "Últimos artículos"
     all_posts: "Todos los artículos"
+    works: "Obras"
+    all_works: "Todas las obras"
     testimonials: "Lo que dicen"
+portfolio:
+    title: "Portafolio"
+    all: "Todo"
+    categories: "Categorías"
+    empty: "Aún no hay obras."
+    same_category: "En la misma categoría"
+    link: "Enlace"
 blog:
     title: "Blog"
     all: "Todos"

@@ -13,6 +13,14 @@
         {% if site_feature('contact') %}<p><a class="btn" href="{{ path('site_contact') }}">{{ 'contact.title'|trans }}</a></p>{% endif %}
     </section>
 
+    {% if works|default([]) is not empty %}
+        <section class="home-works">
+            <h2>{{ 'home.works'|trans }}</h2>
+            <div class="works">{% for card in works %}{{ include('@DddSite/theme/_/work_card.html.twig', {card: card}) }}{% endfor %}</div>
+            <p><a href="{{ path('site_portfolio') }}">{{ 'home.all_works'|trans }}</a></p>
+        </section>
+    {% endif %}
+
     {% if testimonials|default([]) is not empty %}
         <section class="testimonials">
             <h2>{{ 'home.testimonials'|trans }}</h2>

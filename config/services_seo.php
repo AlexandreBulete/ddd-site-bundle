@@ -24,9 +24,11 @@ return static function (ContainerConfigurator $container): void {
             $src . '/SitemapVersions.php',
             $src . '/SubjectIds.php',
             $src . '/Excerpt.php',
-            // Conditional: services_seo_page.php, services_seo_blog.php.
+            // Conditional: services_seo_page.php, services_seo_blog.php,
+            // services_seo_portfolio.php.
             $src . '/Page',
             $src . '/Blog',
+            $src . '/Portfolio',
         ]);
 
     $services->alias(SeoPreviewVariablesInterface::class, SiteSeoPreviewVariables::class);

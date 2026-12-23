@@ -52,6 +52,7 @@
     "alexandrebulete/ddd-mcp-bundle": "^1.0",
     "alexandrebulete/ddd-menu-bundle": "^2.1",
     "alexandrebulete/ddd-page-bundle": "^2.4",
+    "alexandrebulete/ddd-portfolio-bundle": "^1.1",
     "alexandrebulete/ddd-seo-bundle": "^1.8",
     "alexandrebulete/ddd-testimonial-bundle": "^1.0",
     "deptrac/deptrac": "^4.7",
@@ -86,6 +87,7 @@
     "alexandrebulete/ddd-mcp-bundle": "MCP tools: let Claude read and write the site's texts in every language",
     "alexandrebulete/ddd-menu-bundle": "with the page bundle: the pages as menu destinations",
     "alexandrebulete/ddd-page-bundle": "with the default public site: the pages at the root of the site",
+    "alexandrebulete/ddd-portfolio-bundle": "with the default public site: the portfolio, its categories and works, and the featured works on the home page",
     "alexandrebulete/ddd-seo-bundle": "with the page and blog bundles: their SEO checks, sitemap and redirects after a change of address",
     "alexandrebulete/ddd-testimonial-bundle": "with the default public site: the testimonials on the home page"
   }
