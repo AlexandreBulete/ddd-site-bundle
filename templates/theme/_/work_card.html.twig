@@ -1,9 +1,9 @@
-{#- A work in a list: card (WorkCard). Its cover, uncropped. -#}
+{#- A work in a list: card (WorkCard). Its cover, uncropped; its page, in its section. -#}
 {% trans_default_domain 'ddd_site_theme' %}
 {% set work = card.work %}
 {% set cover = work.cover ? media(work.cover) : null %}
 <article class="work-card">
-    <a href="{{ path('site_portfolio_work', {slug: work.slug}) }}">
+    <a href="{{ path(card.route, {slug: work.slug}) }}">
         {% if cover %}
             <img src="{{ media_url(cover, 'work_card') }}" alt="{{ cover.alt|default('') }}" loading="lazy"{% if cover.width and cover.height %} width="{{ cover.width }}" height="{{ cover.height }}"{% endif %}>
         {% endif %}

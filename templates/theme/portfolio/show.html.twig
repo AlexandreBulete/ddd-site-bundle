@@ -6,8 +6,9 @@
 {% set pictures = media_list(work.images) %}
 {% set cover = pictures|first ?: null %}
 {% set description = work.summary ?: work.description|excerpt(160) %}
-{% set crumbs = [{name: 'nav.home'|trans, url: path('site_home')}, {name: 'portfolio.title'|trans, url: path('site_portfolio')}]
-    |merge(category ? [{name: category.name, url: path('site_portfolio_category', {slug: category.slug})}] : [])
+{% set heading = section ? ('portfolio.sections.' ~ section)|trans : 'portfolio.title'|trans %}
+{% set crumbs = [{name: 'nav.home'|trans, url: path('site_home')}, {name: heading, url: path(routes.index)}]
+    |merge(category ? [{name: category.name, url: path(routes.category, {slug: category.slug})}] : [])
     |merge([{name: work.title}]) %}
 {% set seo_vars = {
     title: work.title,
@@ -30,7 +31,7 @@
     {{ include('@DddSite/theme/_/crumbs.html.twig', {items: crumbs}) }}
     <article class="work">
         <header>
-            {% if category %}<p class="kicker"><a href="{{ path('site_portfolio_category', {slug: category.slug}) }}">{{ category.name }}</a>{% if work.year %} · {{ work.year }}{% endif %}</p>
+            {% if category %}<p class="kicker"><a href="{{ path(routes.category, {slug: category.slug}) }}">{{ category.name }}</a>{% if work.year %} · {{ work.year }}{% endif %}</p>
             {% elseif work.year %}<p class="kicker">{{ work.year }}</p>{% endif %}
             <h1>{{ work.title }}</h1>
             {% if work.summary %}<p class="lead">{{ work.summary }}</p>{% endif %}

@@ -16,6 +16,7 @@ use AlexandreBulete\DddPortfolioBundle\Domain\Exception\WorkNotFoundException;
 use AlexandreBulete\DddPortfolioBundle\Domain\Model\Category;
 use AlexandreBulete\DddPortfolioBundle\Domain\Model\Work;
 use AlexandreBulete\DddPortfolioBundle\Domain\ValueObject\Slug;
+use AlexandreBulete\DddSiteBundle\Infrastructure\Portfolio\PortfolioSections;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Portfolio\WorkCards;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
 use Symfony\Component\HttpFoundation\Request;
@@ -24,6 +25,10 @@ use Symfony\Component\HttpFoundation\Response;
 /**
  * The portfolio: all its works, a category's, a work. Templates:
  * @DddSite/theme/portfolio/index.html.twig and show.html.twig.
+ *
+ * Each section (PortfolioSections) has the same pages for its own
+ * categories; a work or category asked at the wrong section's address is
+ * sent to the right one.
  */
 final class PortfolioController extends AbstractController
 {
@@ -36,23 +41,27 @@ final class PortfolioController extends AbstractController
     ) {
     }
 
-    public function index(Request $request): Response
+    public function index(Request $request, string $section = PortfolioSections::MAIN): Response
     {
-        return $this->listing($request, null);
+        return $this->listing($request, null, $section);
     }
 
-    public function category(Request $request, string $slug): Response
+    public function category(Request $request, string $slug, string $section = PortfolioSections::MAIN): Response
     {
         try {
             $category = $this->queryBus->ask(new FindPublishedCategoryQuery(Slug::fromString($slug), self::locale($request)))->category;
         } catch (CategoryNotFoundException|\InvalidArgumentException) {
             throw $this->createNotFoundException();
         }
+        $actual = $this->cards->sectionOf($category);
+        if ($actual !== $section) {
+            return $this->redirectToRoute(PortfolioSections::routes($actual)['category'], ['slug' => $slug], Response::HTTP_MOVED_PERMANENTLY);
+        }
 
-        return $this->listing($request, $category);
+        return $this->listing($request, $category, $section);
     }
 
-    public function show(Request $request, string $slug): Response
+    public function show(Request $request, string $slug, string $section = PortfolioSections::MAIN): Response
     {
         $locale = self::locale($request);
         try {
@@ -61,6 +70,11 @@ final class PortfolioController extends AbstractController
         } catch (WorkNotFoundException|\InvalidArgumentException) {
             throw $this->createNotFoundException();
         }
+        $actual = $this->cards->sectionOfWork($work);
+        if ($actual !== $section) {
+            return $this->redirectToRoute(PortfolioSections::routes($actual)['work'], ['slug' => $slug], Response::HTTP_MOVED_PERMANENTLY);
+        }
+        $routes = PortfolioSections::routes($section);
 
         // The same work in the other languages it is online in, for the
         // language switcher and the hreflang links.
@@ -68,7 +82,7 @@ final class PortfolioController extends AbstractController
         $versions = $this->queryBus->ask(new FindPublishedWorkVersionsQuery($work->id));
         $alternates = [];
         foreach ($versions as $version) {
-            $alternates[$version->locale->value()] = $this->generateUrl('site_portfolio_work', ['slug' => $version->slug->value(), '_locale' => $version->locale->value()]);
+            $alternates[$version->locale->value()] = $this->generateUrl($routes['work'], ['slug' => $version->slug->value(), '_locale' => $version->locale->value()]);
         }
 
         $same = [];
@@ -84,20 +98,25 @@ final class PortfolioController extends AbstractController
             'category' => $this->cards->categoryOf($work, $locale),
             'same' => $same,
             'alternates' => \count($alternates) > 1 ? $alternates : [],
+            'section' => $section,
+            'routes' => $routes,
         ]);
     }
 
-    private function listing(Request $request, ?Category $category): Response
+    private function listing(Request $request, ?Category $category, string $section): Response
     {
         $locale = self::locale($request);
         /** @var list<Work> $works */
         $works = $this->queryBus->ask(new FindPublishedWorksQuery(locale: $locale, category: $category?->originalId()));
+        $routes = PortfolioSections::routes($section);
 
         return $this->render('@DddSite/theme/portfolio/index.html.twig', [
-            'works' => $this->cards->of($works, $locale),
+            'works' => $this->cards->of($this->cards->inSection($works, $section), $locale),
             'category' => $category,
-            'categories' => $this->cards->categories($locale),
-            'alternates' => null === $category ? [] : $this->categoryAlternates($category),
+            'categories' => $this->cards->categoriesIn($section, $locale),
+            'alternates' => null === $category ? [] : $this->categoryAlternates($category, $routes['category']),
+            'section' => $section,
+            'routes' => $routes,
         ]);
     }
 
@@ -106,11 +125,11 @@ final class PortfolioController extends AbstractController
      *
      * @return array<string, string> locale => URL, empty with a single version
      */
-    private function categoryAlternates(Category $category): array
+    private function categoryAlternates(Category $category, string $route): array
     {
         $alternates = [];
         foreach ($this->cards->versionsOf($category, $this->locales->enabled()) as $locale => $version) {
-            $alternates[$locale] = $this->generateUrl('site_portfolio_category', ['slug' => $version->slug->value(), '_locale' => $locale]);
+            $alternates[$locale] = $this->generateUrl($route, ['slug' => $version->slug->value(), '_locale' => $locale]);
         }
 
         return \count($alternates) > 1 ? $alternates : [];

@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace AlexandreBulete\DddSiteBundle;
 
 use AlexandreBulete\DddSiteBundle\Infrastructure\Blog\PublishedPosts;
+use AlexandreBulete\DddSiteBundle\Infrastructure\Portfolio\PortfolioSections;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Portfolio\PublishedWorks;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Config\ConfiguredSiteSchema;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Doctrine\DoctrineSiteSettingsRepository;
@@ -44,7 +45,7 @@ use function Symfony\Component\DependencyInjection\Loader\Configurator\tagged_it
  * @phpstan-import-type FieldRule from ConfiguredSiteSchema
  * @phpstan-import-type SectionRule from ConfiguredSiteSchema
  *
- * @phpstan-type PublicConfig array{enabled: bool, home: bool, pages: bool, blog: bool, portfolio: bool, contact: bool, testimonials: bool, posts_per_page: int, paths: array{blog: string, category: string, contact: string, portfolio: string}}
+ * @phpstan-type PublicConfig array{enabled: bool, home: bool, pages: bool, blog: bool, portfolio: bool, contact: bool, testimonials: bool, posts_per_page: int, paths: array{blog: string, category: string, contact: string, portfolio: string}, portfolio_sections: array<string, array{categories: list<string>}>}
  * @phpstan-type SiteConfig array{admin: array{enabled: bool}, public: PublicConfig, timezone: ?string, default_name: string, placement_routes: array<string, string>, fixed_pages: array<string, list<string>>, category_description_texts: list<string>, twig_global: string|false, sections: array<string, SectionRule>, fields: array<string, FieldRule>, texts: array<string, TextRule>}
  */
 final class DddSiteBundle extends AbstractBundle
@@ -165,6 +166,23 @@ final class DddSiteBundle extends AbstractBundle
                             ->append($segment('contact', 'contact'))
                         ->end()
                     ->end()
+                    ->arrayNode('portfolio_sections')
+                        ->info('With the portfolio: categories shown at their own address, apart from it (a sketchbook beside the professional work). Keyed by the address word (/sketchbook); each lists its categories by their address in the default language. Its title is the `portfolio.sections.<name>` translation (domain ddd_site_theme), its lead the site text `<name>Lead`, if declared.')
+                        ->useAttributeAsKey('name')
+                        ->validate()
+                            ->ifTrue(static fn (mixed $sections): bool => is_array($sections) && [] !== array_filter(array_keys($sections), static fn (int|string $name): bool => 1 !== preg_match('/^[a-z0-9]+(?:-[a-z0-9]+)*$/', (string) $name)))
+                            ->thenInvalid('A portfolio section is named by an address segment: lowercase letters, digits and dashes.')
+                        ->end()
+                        ->arrayPrototype()
+                            ->children()
+                                ->arrayNode('categories')
+                                    ->isRequired()
+                                    ->requiresAtLeastOneElement()
+                                    ->scalarPrototype()->end()
+                                ->end()
+                            ->end()
+                        ->end()
+                    ->end()
                 ->end();
 
         return $public;
@@ -275,10 +293,12 @@ final class DddSiteBundle extends AbstractBundle
             'portfolio' => $public['enabled'] && $public['portfolio'] && $portfolio,
             'contact' => $public['enabled'] && $public['contact'] && $contact,
         ];
+        $portfolioSections = $routes['portfolio'] ? array_map(static fn (array $section): array => $section['categories'], $public['portfolio_sections']) : [];
         $services->get(PublicRoutes::class)
             ->tag('routing.loader')
             ->arg('$enabled', $routes)
-            ->arg('$paths', $public['paths']);
+            ->arg('$paths', $public['paths'])
+            ->arg('$portfolioSections', array_map('strval', array_keys($portfolioSections)));
         $services->get(SiteFormatsExtension::class)
             ->arg('$timezone', $config['timezone'])
             ->arg('$features', [
@@ -300,6 +320,9 @@ final class DddSiteBundle extends AbstractBundle
         if ($routes['portfolio'] && !isset($fixedPages['site_portfolio'])) {
             $fixedPages['site_portfolio'] = [PublishedWorks::KIND];
         }
+        foreach (array_keys($portfolioSections) as $name) {
+            $fixedPages[PortfolioSections::routes($name)['index']] ??= [PublishedWorks::KIND];
+        }
         $services->get(FixedPageLanguages::class)
             ->arg('$fixedPages', $fixedPages)
             ->arg('$contents', tagged_iterator('ddd_site.published_content'));
@@ -319,6 +342,7 @@ final class DddSiteBundle extends AbstractBundle
         }
         if ($portfolio && $routes['portfolio']) {
             $container->import($this->getPath() . '/config/services_portfolio.php');
+            $services->get(PortfolioSections::class)->arg('$sections', $portfolioSections);
         }
         if ($testimonial && $routes['home'] && $config['public']['testimonials']) {
             $container->import($this->getPath() . '/config/services_testimonial.php');
@@ -452,7 +476,7 @@ final class DddSiteBundle extends AbstractBundle
             }
         }
         if (self::hasBundle($builder, 'AlexandreBulete\\DddSeoBundle\\DddSeoBundle')) {
-            $builder->prependExtensionConfig('seo', self::seoDefaults($page, $blog, $portfolio && true === self::rawSetting($builder, 'public.portfolio', true)));
+            $builder->prependExtensionConfig('seo', self::seoDefaults($page, $blog, $portfolio && true === self::rawSetting($builder, 'public.portfolio', true), self::portfolioSectionNames($builder)));
         }
 
         if (true === self::rawSetting($builder, 'admin.enabled', true)) {
@@ -480,6 +504,9 @@ final class DddSiteBundle extends AbstractBundle
         }
         if (self::hasBundle($builder, 'AlexandreBulete\\DddPortfolioBundle\\DddPortfolioBundle') && true === self::rawSetting($builder, 'public.portfolio', true)) {
             $routes['site_portfolio'] = 'ddd_site.menu.route.portfolio';
+            foreach (self::portfolioSectionNames($builder) as $name) {
+                $routes[PortfolioSections::routes($name)['index']] = $name;
+            }
         }
         if ($contact && true === self::rawSetting($builder, 'public.contact', true)) {
             $routes['site_contact'] = 'ddd_site.menu.route.contact';
@@ -499,9 +526,11 @@ final class DddSiteBundle extends AbstractBundle
      * forms that get a SEO block. The application may add to each kind or
      * declare its own.
      *
+     * @param list<string> $sections the portfolio's sections
+     *
      * @return array<string, mixed>
      */
-    private static function seoDefaults(bool $page, bool $blog, bool $portfolio): array
+    private static function seoDefaults(bool $page, bool $blog, bool $portfolio, array $sections = []): array
     {
         $config = ['kinds' => [], 'forms' => [], 'routes' => ['site_home' => 'ddd_site.seo.route.home']];
         if ($page) {
@@ -532,9 +561,34 @@ final class DddSiteBundle extends AbstractBundle
         // portfolio's own page is the site's.
         if ($portfolio) {
             $config['routes']['site_portfolio'] = 'ddd_site.seo.route.portfolio';
+            foreach ($sections as $name) {
+                $config['routes'][PortfolioSections::routes($name)['index']] = $name;
+            }
         }
 
         return $config;
+    }
+
+    /**
+     * The portfolio's sections, before the config tree is processed: the
+     * names given in any of the application's configs.
+     *
+     * @return list<string>
+     */
+    private static function portfolioSectionNames(ContainerBuilder $builder): array
+    {
+        $names = [];
+        foreach ($builder->getExtensionConfig('ddd_site') as $config) {
+            $public = is_array($config) ? ($config['public'] ?? null) : null;
+            $sections = is_array($public) ? ($public['portfolio_sections'] ?? null) : null;
+            if (is_array($sections)) {
+                foreach (array_keys($sections) as $name) {
+                    $names[(string) $name] = true;
+                }
+            }
+        }
+
+        return array_keys($names);
     }
 
     /**

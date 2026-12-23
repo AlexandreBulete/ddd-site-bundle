@@ -9,6 +9,8 @@ use AlexandreBulete\DddFoundation\Application\Command\CommandInterface;
 use AlexandreBulete\DddFoundation\Infrastructure\Locale\ConfiguredLocales;
 use AlexandreBulete\DddPortfolioBundle\Domain\Event\CategorySlugChanged;
 use AlexandreBulete\DddPortfolioBundle\Domain\Event\WorkSlugChanged;
+use AlexandreBulete\DddPortfolioBundle\Domain\Repository\CategoryRepositoryInterface;
+use AlexandreBulete\DddPortfolioBundle\Domain\Repository\WorkRepositoryInterface;
 use AlexandreBulete\DddPortfolioBundle\Infrastructure\Routing\PublicPages;
 use AlexandreBulete\DddSeoBundle\Application\Command\AddRedirect\AddRedirectCommand;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Seo\AddressRedirects;
@@ -66,7 +68,7 @@ final class PortfolioAddressRedirectsTest extends TestCase
             return null;
         });
 
-        $act(new PortfolioAddressRedirects(new AddressRedirects($bus), new PublicPages($urls, new ConfiguredLocales(['fr', 'es'], 'fr'), ['work' => 'work', 'category' => 'category'])));
+        $act(new PortfolioAddressRedirects(new AddressRedirects($bus), new PublicPages($urls, new ConfiguredLocales(['fr', 'es'], 'fr'), ['work' => 'work', 'category' => 'category']), self::createStub(WorkRepositoryInterface::class), self::createStub(CategoryRepositoryInterface::class)));
 
         self::assertCount(1, $dispatched);
         self::assertContainsOnlyInstancesOf(AddRedirectCommand::class, $dispatched);

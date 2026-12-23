@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace AlexandreBulete\DddSiteBundle\Infrastructure\Routing;
 
+use AlexandreBulete\DddSiteBundle\Infrastructure\Portfolio\PortfolioSections;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Symfony\Controller\BlogController;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Symfony\Controller\ContactController;
 use AlexandreBulete\DddSiteBundle\Infrastructure\Symfony\Controller\HomeController;
@@ -27,10 +28,12 @@ final class PublicRoutes extends Loader
     /**
      * @param array{home: bool, pages: bool, blog: bool, contact: bool, portfolio?: bool}  $enabled
      * @param array{blog: string, category: string, contact: string, portfolio?: string} $paths
+     * @param list<string>                                                                 $portfolioSections each at /{name}
      */
     public function __construct(
         private readonly array $enabled,
         private readonly array $paths,
+        private readonly array $portfolioSections = [],
     ) {
         parent::__construct();
     }
@@ -57,6 +60,14 @@ final class PublicRoutes extends Loader
             $routes->add('site_portfolio', self::route($portfolio, PortfolioController::class . '::index'));
             $routes->add('site_portfolio_category', self::route($portfolio . '/' . $this->paths['category'] . '/{slug}', PortfolioController::class . '::category', ['slug' => self::SLUG]));
             $routes->add('site_portfolio_work', self::route($portfolio . '/{slug}', PortfolioController::class . '::show', ['slug' => self::SLUG]));
+            // Each section: the same pages for its own categories.
+            foreach ($this->portfolioSections as $section) {
+                $names = PortfolioSections::routes($section);
+                $defaults = ['section' => $section];
+                $routes->add($names['index'], self::route('/' . $section, PortfolioController::class . '::index', defaults: $defaults));
+                $routes->add($names['category'], self::route('/' . $section . '/' . $this->paths['category'] . '/{slug}', PortfolioController::class . '::category', ['slug' => self::SLUG], defaults: $defaults));
+                $routes->add($names['work'], self::route('/' . $section . '/{slug}', PortfolioController::class . '::show', ['slug' => self::SLUG], defaults: $defaults));
+            }
         }
         if ($this->enabled['contact']) {
             $routes->add('site_contact', self::route('/' . $this->paths['contact'], ContactController::class, methods: ['GET', 'POST']));
@@ -73,9 +84,10 @@ final class PublicRoutes extends Loader
     /**
      * @param array<string, string> $requirements
      * @param list<string>          $methods
+     * @param array<string, string> $defaults
      */
-    private static function route(string $path, string $controller, array $requirements = [], array $methods = ['GET']): Route
+    private static function route(string $path, string $controller, array $requirements = [], array $methods = ['GET'], array $defaults = []): Route
     {
-        return new Route($path, ['_controller' => $controller], $requirements, ['ddd_localized' => true], methods: $methods);
+        return new Route($path, ['_controller' => $controller] + $defaults, $requirements, ['ddd_localized' => true], methods: $methods);
     }
 }

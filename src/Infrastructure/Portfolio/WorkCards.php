@@ -23,6 +23,7 @@ final class WorkCards
 
     public function __construct(
         private readonly QueryBusInterface $queryBus,
+        private readonly PortfolioSections $sections,
     ) {
     }
 
@@ -35,10 +36,58 @@ final class WorkCards
     {
         $cards = [];
         foreach ($works as $work) {
-            $cards[] = new WorkCard($work, $this->categoryOf($work, $locale));
+            $cards[] = new WorkCard($work, $this->categoryOf($work, $locale), PortfolioSections::routes($this->sections->of($work->category))['work']);
         }
 
         return $cards;
+    }
+
+    /**
+     * The works a section shows, in their order.
+     *
+     * @param iterable<Work> $works
+     *
+     * @return list<Work>
+     */
+    public function inSection(iterable $works, string $section): array
+    {
+        $kept = [];
+        foreach ($works as $work) {
+            if ($this->sections->of($work->category) === $section) {
+                $kept[] = $work;
+            }
+        }
+
+        return $kept;
+    }
+
+    /**
+     * The categories of a section holding a work online in the language.
+     *
+     * @return list<PublishedCategory>
+     */
+    public function categoriesIn(string $section, LocaleVO $locale): array
+    {
+        return array_values(array_filter(
+            $this->categories($locale),
+            fn (PublishedCategory $item): bool => $this->sections->of($item->category->originalId()) === $section,
+        ));
+    }
+
+    /**
+     * The section showing a category.
+     */
+    public function sectionOf(Category $category): string
+    {
+        return $this->sections->of($category->originalId());
+    }
+
+    /**
+     * The section showing a work.
+     */
+    public function sectionOfWork(Work $work): string
+    {
+        return $this->sections->of($work->category);
     }
 
     /**

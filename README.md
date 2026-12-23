@@ -175,6 +175,25 @@ none is featured), and the portfolio lists the works with their covers
 uncropped, filtered by category; a work's page shows all its pictures, its
 facts, its description and the other works of its category
 (`_/work_card.html.twig`).
+Some categories can live apart from the portfolio, at their own address (a
+sketchbook beside the professional work): `portfolio_sections`, keyed by the
+address word, each listing its categories by their slug in the default
+language. A section has the same three pages (`site_portfolio_<name>`,
+`…_category`, `…_work`, dashes turned into underscores), its own entry among
+the menu and SEO routes, and its works everywhere a work's address is printed
+(back office, sitemap, menus). The home page and the main portfolio leave
+them out. A work or category asked under the wrong address is sent to the
+right one. The section's title is the translation
+`portfolio.sections.<name>` (domain `ddd_site_theme`), its lead the site text
+`<name>Lead` when declared.
+
+```yaml
+ddd_site:
+    public:
+        paths: { portfolio: work }
+        portfolio_sections:
+            sketchbook: { categories: [drawing, painting] }
+```
 Twig filters for every template: `long_date`, `number`, `excerpt`
 (`ddd_site.timezone` for the dates); `site_feature('blog')` tells whether a
 package is there.

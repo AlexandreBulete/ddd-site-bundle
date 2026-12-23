@@ -45,6 +45,20 @@ final class PublicRoutesTest extends TestCase
     }
 
     #[Test]
+    public function aPortfolioSectionHasItsOwnPages(): void
+    {
+        $loader = new PublicRoutes(['home' => false, 'pages' => false, 'blog' => false, 'contact' => false, 'portfolio' => true], ['blog' => 'blog', 'category' => 'categorie', 'contact' => 'contact', 'portfolio' => 'realisations'], ['sketch-book']);
+        $routes = $loader->load('.');
+
+        self::assertSame('/realisations', $routes->get('site_portfolio')?->getPath());
+        self::assertSame('/sketch-book', $routes->get('site_portfolio_sketch_book')?->getPath());
+        self::assertSame('/sketch-book/categorie/{slug}', $routes->get('site_portfolio_sketch_book_category')?->getPath());
+        self::assertSame('/sketch-book/{slug}', $routes->get('site_portfolio_sketch_book_work')?->getPath());
+        self::assertSame('sketch-book', $routes->get('site_portfolio_sketch_book_work')->getDefault('section'));
+        self::assertNull($routes->get('site_portfolio_work')?->getDefault('section'));
+    }
+
+    #[Test]
     public function thePagesComeLastAndEveryRouteIsMarkedForTheLanguages(): void
     {
         $routes = $this->load(['home' => true, 'pages' => true, 'blog' => true, 'contact' => true, 'portfolio' => true]);
