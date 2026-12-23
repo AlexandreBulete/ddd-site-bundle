@@ -1,3 +1,12 @@
+## [1.6.0] - 2026-12-23
+
+### 🚀 Features
+
+- The default site's portfolio pages and featured works on the home page, with ddd-portfolio-bundle
+
+### 📚 Documentation
+
+- Update CHANGELOG.md for 1.5.0
 ## [1.5.0] - 2026-12-16
 
 ### 🚀 Features
